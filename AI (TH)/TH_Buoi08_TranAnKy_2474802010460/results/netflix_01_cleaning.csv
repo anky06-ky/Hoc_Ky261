@@ -1,0 +1,7 @@
+﻿metric,value
+source_rows,6234
+clean_rows,6234
+removed_rows,0
+duplicate_show_ids,0
+duplicate_titles,66
+invalid_dates_after_parse,11

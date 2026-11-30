@@ -1,0 +1,61 @@
+# dataset: SROIE
+# tier: bal
+# n: 50
+# seed: 0
+# n_strata: 4
+# strata_edges_n_gt: 23-42 42-50 51-63 63-121
+# jsonl: SROIE/_annotations/box_eval/SROIE.jsonl
+# jsonl_sha256: 5da3956120c95571ab6cda120c174cf0c763e87444fde529d20bbae08c3ebe51
+# rex_revision: daff862ba483f56ccaba9af5a12e118a9372ede8
+# rule: data.md §4.1 stratified sha256 hash; mini is a prefix of dev per stratum
+# generated_by: scripts/build_subsets.py
+sroie/X51005268408.jpg
+sroie/X51007103687.jpg
+sroie/X51006619569.jpg
+sroie/X51005745244.jpg
+sroie/X51006466070.jpg
+sroie/X51005663274.jpg
+sroie/X51005442334.jpg
+sroie/X51006913067.jpg
+sroie/X51007846290.jpg
+sroie/X51007231364.jpg
+sroie/X51005230659.jpg
+sroie/X51007231343.jpg
+sroie/X51005715455.jpg
+sroie/X51005711446.jpg
+sroie/X51006329388.jpg
+sroie/X51006414593.jpg
+sroie/X51005568887.jpg
+sroie/X51008099090.jpg
+sroie/X51006619790.jpg
+sroie/X51008099047.jpg
+sroie/X51005719888.jpg
+sroie/X51007339125.jpg
+sroie/X51006389898.jpg
+sroie/X51006248253.jpg
+sroie/X51007846371.jpg
+sroie/X51005568866.jpg
+sroie/X51005621482.jpg
+sroie/X51007846361.jpg
+sroie/X51006556603.jpg
+sroie/X51006387973.jpg
+sroie/X51005587261.jpg
+sroie/X51005757220.jpg
+sroie/X51007846282.jpg
+sroie/X51007391390.jpg
+sroie/X51006388068.jpg
+sroie/X51007339161.jpg
+sroie/X51007339159.jpg
+sroie/X51006912959.jpg
+sroie/X51005365187.jpg
+sroie/X51006556648.jpg
+sroie/X51006556829.jpg
+sroie/X51006557196.jpg
+sroie/X51006008090.jpg
+sroie/X51005724622.jpg
+sroie/X51006556812.jpg
+sroie/X51005361906.jpg
+sroie/X51005806719.jpg
+sroie/X51006556806.jpg
+sroie/X51005568855.jpg
+sroie/X51005444041.jpg

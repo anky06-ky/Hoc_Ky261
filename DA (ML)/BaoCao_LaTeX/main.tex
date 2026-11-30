@@ -1,0 +1,529 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[a4paper,top=11mm,bottom=25mm,left=15.8mm,right=15.8mm,columnsep=4.22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont[Scale=0.88]{Liberation Mono}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+\hypersetup{
+  pdftitle={Tái hiện LocateAnything-3B trên một GPU Turing 24 GB: giải mã song song, giao thức đánh giá và chi phí},
+  pdfauthor={Nguyễn Thành Phong, Trần An Kỳ, Nguyễn Ngọc Hân, Nguyễn Hoàng Hải}}
+
+% Tiếng Việt cho các nhãn của IEEEtran
+\gappto\captionsvietnamese{%
+\renewcommand{\abstractname}{Tóm tắt}%
+\renewcommand{\figurename}{Hình}%
+\renewcommand{\tablename}{Bảng}%
+\renewcommand{\refname}{Tài liệu tham khảo}}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\tnote}[1]{\par\vspace{2pt}\parbox{\linewidth}{\footnotesize #1}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\graphicspath{{fig/}}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 1pt}
+\setlength{\intextsep}{5pt plus 2pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.9}
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+
+\AtBeginDocument{%
+\setlength{\abovedisplayskip}{4pt plus 2pt minus 1pt}%
+\setlength{\belowdisplayskip}{4pt plus 2pt minus 1pt}%
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}%
+\setlength{\belowdisplayshortskip}{3pt plus 1pt}}
+\begin{document}
+
+\title{Tái hiện LocateAnything-3B trên một GPU\\
+Turing 24\,GB: giải mã song song,\\ giao thức đánh giá và chi phí}
+
+\author{\IEEEauthorblockN{Nguyễn Thành Phong,\quad Trần An Kỳ,\quad Nguyễn Ngọc Hân,\quad Nguyễn Hoàng Hải}
+\IEEEauthorblockA{\textit{Trường Đại học Văn Lang}\\
+TP. Hồ Chí Minh, Việt Nam}}
+
+\maketitle
+
+\begin{abstract}
+LocateAnything-3B (NVIDIA, 2026) là mô hình thị giác-ngôn ngữ định vị đối tượng bằng giải mã box song song: mỗi box 6 token được đoán trong một lượt forward (chế độ fast), có thể rơi về giải mã tự hồi quy khi lưỡng lự (hybrid), hoặc giải mã tự hồi quy hoàn toàn (slow). Bài báo gốc huấn luyện trên tới 256 GPU và đo trên H100 với bfloat16, FlashAttention và MagiAttention. Đồ án tái hiện phần suy luận và đánh giá của mô hình trên một Quadro RTX 6000 24\,GB (Turing), một GPU thế hệ cũ, dùng chung và không được hỗ trợ chính thức: chạy fp16 với SDPA của PyTorch, vá attention của bộ mã hóa ảnh, cắt lm\_head và dùng chung bảng RoPE để đỉnh VRAM còn 7.4\,GB (fp32: 14.7\,GB). Trên tập con cân bằng 50 ảnh mỗi tập của SROIE, HierText, DocLayNet, Dense200 và COCO, với 3 chế độ × (3 seed + greedy), tổng cộng 3000 lượt sinh, cả 12 cặp (tập, chế độ) so sánh được đều nằm trong ±1.7 điểm F1@mIoU so với Bảng 12 của bài báo, và các xu hướng chính được tái hiện: trên OCR, hybrid gần như trùng fast và thua slow 14–28 điểm; trên tài liệu và cảnh dày đặc, hybrid lấy lại 90–99\% khoảng cách. Đồ án đo tốc độ, bộ nhớ và chi phí (khoảng 54 giờ GPU cho toàn bộ đánh giá), phân tích lỗi theo ảnh, chỉ ra một sai lệch lớn do cách lấy tập con, và ghi lại các điểm mã phát hành khác với mô tả trong bài báo.
+\end{abstract}
+
+\begin{IEEEkeywords}
+tái hiện, định vị thị giác, giải mã song song, multi-token prediction, GPU chi phí thấp, fp16, đánh giá
+\end{IEEEkeywords}
+
+\section{Giới thiệu}
+Các mô hình thị giác-ngôn ngữ (VLM) định vị đối tượng bằng cách sinh tọa độ dưới dạng token~\cite{pix2seq,qwenvl,rexomni}. Cách làm này thống nhất phát hiện, đọc chữ, phân tích bố cục và định vị theo câu mô tả, nhưng chậm khi ảnh có hàng trăm đối tượng vì số lượt forward tỉ lệ với số token đầu ra. LocateAnything~\cite{la} đề xuất \emph{Parallel Box Decoding}: mỗi box là một khối 6 token được đoán trong một lượt forward nhờ multi-token prediction (MTP)~\cite{medusa,mtp}, đạt 15.3 box/giây trên H100 so với 4.3 box/giây của giải mã tự hồi quy.
+
+Kết quả của bài báo được đo trên phần cứng đắt tiền: huấn luyện trên 64–256 GPU, suy luận trên H100 80\,GB với bfloat16, FlashAttention-2~\cite{flash2} và MagiAttention~\cite{magi}. Thẻ mô hình~\cite{card} chỉ hỗ trợ chính thức kiến trúc Ampere trở lên. Đề tài của nhóm là \textbf{tái hiện mô hình trên một GPU chi phí thấp hơn}: một Quadro RTX 6000 24\,GB (Turing, 2018), không có bfloat16, không chạy được FlashAttention-2 và dùng chung với người khác. Đồ án trả lời ba câu hỏi: (Q1) có chạy được mô hình gốc trên GPU này mà không làm thay đổi kết quả hay không; (Q2) các con số và xu hướng của Bảng 12 có tái hiện được không; (Q3) chi phí về thời gian, bộ nhớ và tốc độ là bao nhiêu. Đóng góp gồm:
+\begin{itemize}
+\item một bộ vá runtime cho Turing (fp16, SDPA, attention ViT theo từng ảnh, cắt lm\_head, RoPE dùng chung, offload), được kiểm chứng so với fp32 và không sửa trọng số;
+\item một giao thức đánh giá có kiểm soát seed, tập con cân bằng và bộ tính điểm theo mã đánh giá của Rex-Omni~\cite{rexomni}, kèm hơn 700 kiểm thử đơn vị;
+\item kết quả tái hiện cho 5 bộ dữ liệu × 3 chế độ, kèm đường F1 theo ngưỡng IoU, tốc độ, bộ nhớ, chi phí và phân tích lỗi;
+\item các bài học tái hiện: sai lệch do cách lấy tập con, ngưỡng hybrid trong mã khác bài báo, và lý do hybrid không giúp được OCR.
+\end{itemize}
+
+\section{Mô hình LocateAnything-3B}
+Ảnh ở độ phân giải gốc được mã hóa bởi MoonViT~\cite{kimi}, rồi được chiếu bằng một MLP sang không gian nhúng của bộ giải mã Qwen2.5~\cite{qwen25} (Hình~\ref{fig:pipeline}). Đầu ra là chuỗi \code{<ref>nhãn</ref>\allowbreak<box><x1><y1>\allowbreak<x2><y2></box>}, nhiều nhãn nối với nhau bằng \code{</c>}; tọa độ được chuẩn hóa về $[0, 1000]$ và mỗi giá trị là một token (một \emph{bin}). Mô hình được huấn luyện đồng thời next-token prediction (NTP) và MTP trong cùng một lượt forward với mặt nạ attention kép.
+
+\textbf{Slow} sinh một token mỗi lượt. \textbf{Fast} đưa vào cửa sổ $[t, M, M, M, M, M]$, với $M$ là token mặt nạ, và đọc ra 6 token trong một lượt; bốn tọa độ của một box vì vậy được đoán độc lập có điều kiện với nhau. \textbf{Hybrid} chạy như fast nhưng giải mã lại khối box thứ $k$ bằng NTP khi khối sai cú pháp hoặc khi $f_k = 1$, với
+\begin{equation}
+f_k = \ind\!\left[\, p_k < \tau_p \;\wedge\; \Delta_k > \tau_\Delta \,\right],
+\label{eq:fallback}
+\end{equation}
+trong đó $p_k$ là xác suất của tọa độ đứng đầu và $\Delta_k$ là độ trải (tính theo bin) của các tọa độ có xác suất cao. Bài báo ghi $\tau_p = 0.7$, $\tau_\Delta = 80$; mã phát hành dùng $\tau_p = 0.9$, $\tau_\Delta = 60$ (dòng 0.7/80 bị chú thích bỏ). Đồ án dùng đúng mã phát hành. Lưu ý \eqref{eq:fallback} chỉ áp dụng cho khối box: khối văn bản (\code{<ref>}…) không bao giờ được kiểm tra lại.
+
+\section{Thiết lập thực nghiệm}
+\subsection{Phần cứng và phần mềm}
+Máy thực nghiệm là một container trên FITLAB-02: 1× Quadro RTX 6000 24\,GB (Turing sm\_75, driver 595.91, CUDA tối đa 13.2), 40 nhân CPU, 188\,GB RAM, Ubuntu 24.04, Python 3.12.3, PyTorch~\cite{pytorch} 2.10.0+cu128, cuDNN 9.10, Transformers~\cite{hf} 4.57.1. Trọng số (7.66\,GB, đã kiểm tra sha256) và dữ liệu nằm trên ổ mạng NFS; nạp mô hình mất 15–80 giây. GPU dùng chung với một container khác, thường chiếm 9–22\,GB ở 100\% tải, nên mọi job phải chờ đủ VRAM trống. Bảng~\ref{tab:setup} so sánh thiết lập của đồ án với bài báo.
+
+\begin{table}[!htb]
+\caption{Thiết lập của bài báo và của đồ án}
+\label{tab:setup}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Hạng mục & Bài báo~\cite{la} & Đồ án \\
+\midrule
+GPU suy luận & H100 80\,GB & RTX 6000 24\,GB (dùng chung) \\
+Kiểu số & bfloat16 & float16 \\
+Attention & Flash / Magi & SDPA PyTorch (đã vá) \\
+Tập đánh giá & toàn bộ & 50 ảnh/tập (bal) \\
+Lượt chạy & không nêu & 3 seed + greedy \\
+Độ phân giải & gốc; COCO 840 & như bài báo \\
+Lấy mẫu & T 0.7, top-p 0.9 & như bài báo \\
+Phạt lặp; max token & 1.1; 8192 & như bài báo \\
+Metric & F1@mIoU & F1@mIoU (LA-eval) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.78\columnwidth]{f01}
+\caption{Luồng tái hiện: trọng số gốc giữ nguyên, các bản vá (viền xanh) chỉ thay cách tính trên Turing; ba chế độ giải mã dùng chung một mô hình và cùng bộ tính điểm.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Chuyển mô hình sang Turing}
+Mã gốc mặc định dùng bf16 và MagiAttention, đều cần Ampere trở lên. Đồ án không sửa thư mục trọng số; mọi thay đổi là monkeypatch nạp lúc chạy và gỡ được (Bảng~\ref{tab:patch}). Bản vá quan trọng nhất là attention của ViT: mã gốc tạo mặt nạ dày $[1, N, N]$ cho cả lô ảnh, buộc SDPA chạy nhánh math ở fp32 với tensor $[16, N, N]$ và tràn bộ nhớ khi cạnh ảnh vượt khoảng 1600\,px; đồ án tính SDPA 4 chiều riêng cho từng ảnh, không cần mặt nạ, và cho kết quả chính xác như cũ. Khi GPU không còn đủ chỗ, bộ nạp đặt một phần lớp giải mã trên RAM ghim và chuyển lên GPU khi cần (offload): kết quả số học giống hệt nhưng chậm hơn 4–15 lần.
+
+\begin{table}[!htb]
+\caption{Các bản vá runtime}
+\label{tab:patch}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bản vá & Thay đổi & Lý do / hiệu quả \\
+\midrule
+fp16 & bf16 → fp16 & Turing không có bf16 \\
+ViT SDPA & mặt nạ dày → SDPA từng ảnh & tránh OOM với ảnh lớn \\
+lm\_head & chỉ tính 6 hàng cuối & generate chỉ đọc 6 logit \\
+RoPE & 36 bảng → 1 bảng & tiết kiệm $\sim$0.6\,GB \\
+Offload & $k$ lớp giải mã trên RAM & chạy được khi GPU bận \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dữ liệu và tập con đánh giá}
+Dữ liệu đánh giá lấy từ gói Rex-Omni-EvalData~\cite{rexomni} mà bài báo dùng, kèm COCO val2017~\cite{coco}: SROIE~\cite{sroie} (hóa đơn), HierText~\cite{hiertext} (chữ trong ảnh), DocLayNet~\cite{doclaynet} (bố cục tài liệu), Dense200 (cảnh dày đặc) và COCO. Prompt dùng đúng template trong README; với COCO và DocLayNet, prompt liệt kê các nhãn có trong ảnh như mã đánh giá của Rex-Omni. Chạy toàn bộ năm tập với 3 chế độ × 4 lượt cần 164\,580 lượt sinh, ước tính khoảng 101 giờ trên GPU rảnh. Vì vậy đồ án dùng tập con \textbf{bal}: 50 ảnh mỗi tập, lấy theo tầng số box bằng hàm băm cố định, cùng ảnh cho mọi chế độ (Bảng~\ref{tab:data}).
+
+\begin{table}[!htb]
+\caption{Tập đánh giá}
+\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Tập & Tác vụ & Toàn bộ & bal & GT/ảnh (min–max) \\
+\midrule
+SROIE & OCR dòng & 360 & 50 & 52.6 (28–106) \\
+HierText & OCR dòng & 1723 & 50 & 44.4 (2–145) \\
+DocLayNet & bố cục & 6480 & 50 & 16.0 (2–47) \\
+Dense200 & phát hiện & 200 & 50 & 92.2 (7–398) \\
+COCO & phát hiện & 4952 & 50 & 6.7 (1–20) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Giao thức sinh và đo}
+Mỗi cấu hình chạy 3 seed lấy mẫu (0, 1, 2; nhiệt độ 0.7, top-p 0.9, phạt lặp 1.1, tối đa 8192 token) và một lượt greedy làm mốc tất định. Mã phát hành bỏ qua \code{do\_sample}, nên greedy được cài bằng nhiệt độ 0. Mỗi box dự đoán $b$ được ghép với box nhãn $g$ theo IoU:
+\begin{equation}
+\mathrm{IoU}(b, g) = \frac{|b \cap g|}{|b \cup g|}.
+\label{eq:iou}
+\end{equation}
+Tại ngưỡng $t$, $P(t)$ và $R(t)$ là precision và recall sau khi ghép một-một theo điểm tin cậy như FastEvaluate của Rex-Omni; F1 được tính theo \eqref{eq:f1} cho từng nhãn rồi lấy trung bình trên các nhãn, và F1@mIoU là trung bình trên 10 ngưỡng \eqref{eq:f1miou}:
+\begin{align}
+F_1(t) &= \frac{2\,P(t)\,R(t)}{P(t) + R(t)}, \label{eq:f1}\\
+\mathrm{F_1@mIoU} &= \frac{1}{10} \sum_{t \in \{0.5,\, 0.55,\, \ldots,\, 0.95\}} F_1(t). \label{eq:f1miou}
+\end{align}
+Với OCR, nhãn của box là đoạn chữ, nên một box đúng vị trí nhưng đọc sai chữ vẫn bị tính là sai. Bộ tính điểm được viết lại theo mã của Rex-Omni và có kiểm thử đơn vị, kể cả trường hợp điểm tin cậy bằng nhau (khi đó thứ tự ảnh phải theo đúng tệp nhãn gốc). Tốc độ đo bằng thời gian sinh trung bình mỗi ảnh $\bar{t}$ và hệ số tăng tốc so với slow:
+\begin{equation}
+S_m = \bar{t}_{\mathrm{slow}} \,/\, \bar{t}_m, \qquad m \in \{\mathrm{fast}, \mathrm{hybrid}\}.
+\label{eq:speed}
+\end{equation}
+Ngoài ra, đồ án ghi số token mỗi lượt forward, tỉ lệ fallback của hybrid, đỉnh VRAM và số lượt sinh chạm giới hạn 8192 token (lặp).
+
+\subsection{Kiểm tra trước khi chạy (smoke test)}
+Trước khi đánh giá, 5 ảnh (một ảnh mỗi tập) được chạy với cả 3 chế độ ở fp16 và fp32, dùng greedy (Bảng~\ref{tab:smoke}). 9/15 lượt cho chuỗi token giống hệt; các lượt còn lại lệch ở một bin tọa độ gần hòa rồi rẽ nhánh, nhưng số box bằng nhau ở cả 15/15 lượt và 99.4\% cặp box có IoU $\ge 0.95$. Kích hoạt lớn nhất trong mạng là 7440, xa giới hạn 65\,504 của fp16, và không có giá trị NaN hay vô cực. Kết luận: fp16 dùng được trên Turing, không cần giữ lớp nào ở fp32.
+
+\begin{table}[!htb]
+\caption{Smoke test fp16 so với fp32 (greedy, 5 ảnh × 3 chế độ)}
+\label{tab:smoke}
+\centering\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Chỉ số & Giá trị \\
+\midrule
+Chuỗi token giống hệt & 9/15 \\
+Số box bằng nhau & 15/15 (326 box) \\
+Cặp box có IoU $\ge 0.95$ & 99.4\% \\
+$|$kích hoạt$|$ lớn nhất & 7440 (0 NaN/Inf) \\
+VRAM sau khi nạp & 6.7\,GB \\
+Đỉnh VRAM: fp16 đã vá / chưa vá / fp32 & 7.4 / 10.2 / 14.7\,GB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kết quả tái hiện}
+\subsection{Độ chính xác so với Bảng 12}
+Bảng~\ref{tab:main} và Hình~\ref{fig:main} đặt kết quả trên tập bal cạnh Bảng 12 của bài báo. Với bốn tập SROIE, HierText, DocLayNet và Dense200, cả 12 cặp (tập, chế độ) đều nằm trong ±1.7 điểm F1@mIoU (Hình~\ref{fig:scatter}); chênh lệch tuyệt đối trung bình là 0.9 điểm, cùng cỡ với độ lệch chuẩn giữa các seed. Lớn nhất là DocLayNet slow (78.7 so với 80.4), có thể do 50 ảnh chỉ là 0.8\% tập gốc. COCO cao hơn bài báo khoảng 22 điểm ở cả ba chế độ: bài báo chạy toàn bộ 4952 ảnh, còn tập bal có trung bình 6.7 đối tượng mỗi ảnh và F1 chỉ tính trên các nhãn có trong ảnh, nên giá trị tuyệt đối không so trực tiếp được; nhưng thứ tự giữa các chế độ (gần như bằng nhau) vẫn khớp.
+
+\begin{table}[!htb]
+\caption{F1@mIoU (×100) trên tập bal và theo Bảng 12}
+\label{tab:main}
+\centering\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Tập & Chế độ & Tái hiện\textsuperscript{a} & Greedy & Bài báo \\
+\midrule
+SROIE    & fast   & 38.1 ± 1.5 & 35.2 & 38.8 \\
+         & hybrid & 38.0 ± 1.7 & 35.7 & 39.3 \\
+         & slow   & 65.9 ± 0.6 & 66.2 & 64.4 \\
+\addlinespace[2pt]
+HierText & fast   & 29.5 ± 0.5 & 29.6 & 28.8 \\
+         & hybrid & 29.7 ± 1.0 & 30.4 & 29.1 \\
+         & slow   & 43.9 ± 1.2 & 46.6 & 43.2 \\
+\addlinespace[2pt]
+DocLayNet& fast   & 67.1 ± 0.3 & 68.8 & 67.2 \\
+         & hybrid & 77.5 ± 0.3 & 79.1 & 77.7 \\
+         & slow   & 78.7 ± 0.3 & 79.5 & 80.4 \\
+\addlinespace[2pt]
+Dense200 & fast   & 47.9 ± 0.0 & 47.8 & 46.8 \\
+         & hybrid & 62.2 ± 0.9 & 61.3 & 61.3 \\
+         & slow   & 62.3 ± 1.9 & 65.4 & 61.5 \\
+\addlinespace[2pt]
+COCO\textsuperscript{b} & fast   & 77.7 ± 0.0 & 77.3 & 52.2 \\
+         & hybrid & 77.2 ± 0.4 & 77.2 & 54.7 \\
+         & slow   & 76.7 ± 0.5 & 77.4 & 55.1 \\
+\bottomrule
+\end{tabular}
+\tnote{\textsuperscript{a}Trung bình ± độ lệch chuẩn của 3 seed. \textsuperscript{b}50 ảnh; bài báo dùng toàn bộ val2017 nên không so sánh trực tiếp.}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f02}
+\caption{F1@mIoU tái hiện (cột; thanh lỗi là độ lệch chuẩn của 3 seed) và giá trị của bài báo (vạch đen).}
+\label{fig:main}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f03}
+\caption{(a) Tái hiện so với bài báo trên bốn tập so sánh được; vùng xám là ±3 điểm. (b) Chênh lệch theo từng chế độ.}
+\label{fig:scatter}
+\end{figure}
+
+Các xu hướng chính của bài báo được tái hiện đầy đủ: trên hai tập OCR, hybrid gần như trùng fast và thua slow 14–28 điểm; trên DocLayNet và Dense200, hybrid gần bằng slow trong khi fast thua 12–14 điểm; trên COCO, ba chế độ tương đương nhau. Fast trên Dense200 và COCO có độ lệch chuẩn 0.0 giữa các seed vì mã fast lấy argmax cho từng tọa độ thay vì lấy mẫu; chỉ phần văn bản (nhãn) còn được lấy mẫu, mà hai tập này có rất ít nhãn khác nhau.
+
+\subsection{Theo ngưỡng IoU}
+Hình~\ref{fig:iou} cho thấy khoảng cách giữa các chế độ gần như không đổi theo ngưỡng IoU: trên SROIE, slow hơn fast khoảng 35 điểm ở IoU 0.5 và vẫn hơn rõ rệt khi ngưỡng tăng tới 0.85. Điều này nghĩa là fast thua vì sinh sai \emph{tập} box chứ không phải vì tọa độ kém chính xác vài bin. Ở IoU 0.95, mọi chế độ đều thấp trên OCR (4–8 điểm, Bảng~\ref{tab:iou}) vì một bin tương ứng 0.5–1.6 pixel, gần bằng sai số gán nhãn.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f04}
+\caption{F1 theo ngưỡng IoU trên tập bal (trung bình 3 seed).}
+\label{fig:iou}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{F1@0.5 / F1@0.95 (×100, trung bình 3 seed)}
+\label{tab:iou}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Tập & fast & hybrid & slow \\
+\midrule
+SROIE & 48.8 / 4.0 & 48.8 / 3.9 & 83.3 / 7.5 \\
+HierText & 39.2 / 4.4 & 39.4 / 4.2 & 58.1 / 6.1 \\
+DocLayNet & 78.5 / 34.9 & 90.1 / 40.2 & 91.4 / 41.4 \\
+Dense200 & 56.8 / 22.4 & 76.4 / 26.6 & 77.1 / 25.6 \\
+COCO & 88.8 / 60.5 & 89.4 / 57.8 & 87.6 / 58.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Vì sao hybrid không giúp OCR}
+Gọi $\rho$ là phần khoảng cách fast→slow mà hybrid lấy lại:
+\begin{equation}
+\rho = \frac{F_1^{\mathrm{hybrid}} - F_1^{\mathrm{fast}}}{F_1^{\mathrm{slow}} - F_1^{\mathrm{fast}}}.
+\label{eq:rho}
+\end{equation}
+Hình~\ref{fig:rho} và Bảng~\ref{tab:decode} cho thấy $\rho \approx 99\%$ trên Dense200 và 90\% trên DocLayNet, nơi 25–27\% khối rơi về AR, nhưng $\rho \approx 0$ trên SROIE và HierText, nơi chỉ 5–6\% khối rơi về AR. Đọc mã cho lời giải thích: quy tắc \eqref{eq:fallback} chỉ xét khối box, còn khối văn bản luôn được chấp nhận (3620/3620 khối \code{<ref>} của hybrid trên HierText, seed 0). Trên OCR, lỗi của fast nằm chủ yếu ở chữ bị đọc sai, box lặp và box trên nền, mà fast sinh ra rất tự tin, nên hybrid không có cơ hội can thiệp. Đây là cơ chế đứng sau kết quả ``hybrid ≈ fast trên OCR'' của bài báo.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f05}
+\caption{Tỉ lệ khối rơi về AR của hybrid và phần khoảng cách fast→slow lấy lại được; kích thước điểm tỉ lệ với khoảng cách.}
+\label{fig:rho}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{Hành vi giải mã}
+\label{tab:decode}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Tập & Fallback (\%)\textsuperscript{a} & Token/forward f / h\textsuperscript{a} & Lặp f / h / s\textsuperscript{b} \\
+\midrule
+SROIE & 6.3 & 4.75 / 4.28 & 6 / 7 / 0 \\
+HierText & 5.3 & 4.64 / 4.08 & 12 / 7 / 1 \\
+DocLayNet & 24.8 & 5.19 / 2.95 & 1 / 0 / 0 \\
+Dense200 & 27.2 & 5.90 / 3.08 & 4 / 0 / 0 \\
+COCO & 18.4 & 4.70 / 3.42 & 0 / 0 / 0 \\
+\bottomrule
+\end{tabular}
+\tnote{\textsuperscript{a}Trung bình 3 seed lấy mẫu. \textsuperscript{b}Số lượt sinh chạm giới hạn 8192 token, đếm trên cả 200 lượt (3 seed + greedy, 50 ảnh) của mỗi tập và chế độ. f/h/s = fast/hybrid/slow.}
+\end{table}
+
+Bảng~\ref{tab:decode} cũng cho thấy một hệ quả phụ: fast và hybrid đôi khi lặp lại một đoạn chữ hoặc một box cho tới giới hạn 8192 token (19 lượt trên HierText, 13 trên SROIE), trong khi slow gần như không lặp. Mỗi lượt lặp tốn khoảng 25 giây và sinh hàng trăm box thừa, kéo precision xuống; hybrid không chặn được vì vòng lặp nằm trong khối văn bản. Trên DocLayNet và Dense200, số token mỗi lượt forward của hybrid giảm còn khoảng 3, tức hybrid đổi gần một nửa tốc độ của fast để lấy độ chính xác của slow.
+
+\subsection{Tốc độ}
+Số đo tốc độ lấy từ một lượt hiệu chỉnh riêng khi GPU rảnh, mô hình nằm trọn trên GPU (6 ảnh mỗi tập), vì các lượt đánh giá chính chạy khi GPU bị chia sẻ. Fast nhanh hơn slow 3.5–3.6 lần trên OCR, nơi chuỗi đầu ra dài, nhưng chỉ 1.8 lần trên COCO (Bảng~\ref{tab:speed}, Hình~\ref{fig:speed}), thấp hơn mức 3.6 lần của bài báo. Nguyên nhân là ảnh COCO có ít box, nên thời gian bị chi phối bởi bước mã hóa ảnh và prefill, là phần không được tăng tốc. Hybrid thường chậm hơn fast vì mỗi khối rơi về AR tốn thêm tới 6 lượt forward; số token mỗi lượt forward giảm từ 4.6–5.9 xuống 3.0–4.3. Riêng SROIE, hybrid lại nhanh hơn fast (5.0 so với 5.6 giây/ảnh); với chỉ 6 ảnh hiệu chỉnh, khác biệt này chưa đủ để kết luận. Thông lượng tuyệt đối trên COCO là 3.2 box/giây (fast), khoảng 1/5 so với H100.
+
+\begin{table}[!htb]
+\caption{Tốc độ khi GPU rảnh (giây/ảnh, box/giây)}
+\label{tab:speed}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Tập & fast & hybrid & slow & $S_{\mathrm{fast}}$ / $S_{\mathrm{hybrid}}$ \\
+\midrule
+SROIE & 5.6\,s, 5.9 & 5.0\,s, 6.5 & 19.6\,s, 1.7 & 3.5× / 3.9× \\
+HierText & 3.4\,s, 5.9 & 3.6\,s, 5.6 & 12.3\,s, 1.8 & 3.6× / 3.4× \\
+DocLayNet & 0.8\,s, 5.2 & 1.0\,s, 5.4 & 2.0\,s, 2.4 & 2.6× / 2.0× \\
+Dense200 & 3.5\,s, 7.1 & 3.7\,s, 6.7 & 8.5\,s, 3.0 & 2.5× / 2.3× \\
+COCO & 0.5\,s, 3.2 & 0.6\,s, 2.8 & 0.9\,s, 1.8 & 1.8× / 1.6× \\
+\midrule
+COCO, H100~\cite{la} & 15.3 box/s & 12.7 box/s & 4.3 box/s & 3.6× / 3.0× \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f06}
+\caption{(a) Tăng tốc so với slow trên cùng máy; vạch đen là tỉ lệ của bài báo trên COCO. (b) Số token sinh được mỗi lượt forward.}
+\label{fig:speed}
+\end{figure}
+
+\subsection{Bộ nhớ và chi phí}
+Sau khi nạp, mô hình fp16 chiếm 6.7\,GB; đỉnh khi sinh là 7.0–7.6\,GB tùy ảnh (7.4\,GB trên các ảnh smoke test) và tăng gần tuyến tính theo số token thị giác (Hình~\ref{fig:vram}b), chỉ thêm khoảng 0.15\,GB cho mỗi nghìn token. Không có bản vá ViT, đỉnh lên 10.2\,GB với ảnh COCO 1120×840 và tràn bộ nhớ với ảnh lớn; fp32 cần 14.7\,GB. Khi GPU bận, offload 17/36 lớp giải mã giữ tiến trình ở khoảng 4.2\,GB trên GPU. Như vậy mô hình chạy được trên GPU 12\,GB, và trên GPU 8\,GB nếu dùng offload.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f07}
+\caption{(a) Đỉnh VRAM theo cấu hình (ảnh COCO và Dense200 của smoke test). (b) Đỉnh VRAM theo số token thị giác, mô hình thường trú trên GPU rảnh.}
+\label{fig:vram}
+\end{figure}
+
+Bảng~\ref{tab:cost} và Hình~\ref{fig:timeline} tóm tắt chi phí thời gian. Toàn bộ đánh giá gồm khoảng 5200 lượt sinh khác nhau, tốn khoảng 54 giờ GPU, không có lỗi nào trong lượt sinh. Thời gian thực dài hơn nhiều: container bị reset nhiều lần, mỗi lần làm chết job đang chạy, và job phải chờ hàng giờ mới có đủ VRAM. Lần thử chạy toàn bộ tập (khoảng 101 giờ trên GPU rảnh) không bắt đầu được vì GPU luôn bị chiếm 18–22\,GB; đây là lý do dùng tập bal. Để chịu được gián đoạn, mỗi lượt sinh được ghi ngay vào tệp và job có thể chạy tiếp từ chỗ dừng, kể cả từ một container khác.
+
+\begin{table}[!htb]
+\caption{Chi phí các lượt chạy}
+\label{tab:cost}
+\centering\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Lượt chạy & Lượt sinh & Giờ GPU & Ghi chú \\
+\midrule
+Smoke test & 30 & 0.1 & fp16 + fp32 \\
+P1 dev (a+b) & 4176 & 50.8 & phần lớn offload \\
+Hiệu chỉnh tốc độ & 180 & 0.3 & GPU rảnh \\
+P1 bal (chính) & 3000 (828 mới)\textsuperscript{a} & 2.4 & 0 lỗi \\
+\midrule
+Tổng & $\approx$5200 & $\approx$54 & \\
+\bottomrule
+\end{tabular}
+\tnote{\textsuperscript{a}P1 bal dùng lại 2172 lượt sinh của P1 dev trên cùng ảnh; giờ GPU là tổng thời gian sinh của các lượt mới.}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f08}
+\caption{Dòng thời gian các lượt chạy trên GPU dùng chung (17/10–30/10/2026); vạch cam là lúc job chết do reset.}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{Sai lệch do cách lấy tập con}
+Lượt chạy đầu (P1 dev) lấy 50 dòng đầu của tệp tập con dev. Tệp này được sắp theo tầng số box tăng dần, nên 50 ảnh đầu là các ảnh thưa nhất: COCO chỉ còn các ảnh có 1–2 đối tượng (1.5 GT/ảnh so với 7.8 của toàn tập dev), F1@mIoU lên tới 88.3–89.2, và F1@0.95 của fast đạt 81.6 so với 19.3 của bài báo (Bảng~\ref{tab:subset}). Kiểm tra lại cho thấy đây không phải lỗi prompt hay metric. Tập bal sửa lỗi này bằng cách lấy hạn mức theo từng tầng. Trên OCR, ảnh thưa không dễ hơn nên sai lệch nhỏ và đổi dấu; các kết luận định tính không đổi. Bài học: với tập con nhỏ, cách lấy mẫu có thể làm lệch kết quả nhiều hơn mọi khác biệt phần cứng.
+
+\begin{table}[!htb]
+\caption{COCO: 50 dòng đầu của dev và tập bal}
+\label{tab:subset}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Tập con & GT/ảnh & fast & hybrid & slow \\
+\midrule
+dev[:50] & 1.5 & 88.6 & 88.3 & 89.2 \\
+bal (50) & 6.7 & 77.7 & 77.2 & 76.7 \\
+Bài báo (4952) & $\approx$7.3 & 52.2 & 54.7 & 55.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích theo ảnh và theo loại lỗi}
+Hình~\ref{fig:perimg} so sánh F1@0.5 của từng ảnh giữa fast và slow (greedy). Phần lớn ảnh COCO và DocLayNet nằm gần đường chéo, nhưng nhiều ảnh SROIE, HierText và Dense200 có slow trên 80 điểm trong khi fast dưới 30: fast hỏng nặng trên một số ảnh chứ không kém đều trên mọi ảnh. Hybrid kéo các ảnh Dense200 và DocLayNet về gần đường chéo nhưng để nguyên các ảnh OCR. Phân loại box dự đoán (Hình~\ref{fig:errtype}) cho thấy trên OCR và Dense200, fast mất điểm chủ yếu vì box trên nền và box lặp gần nhau, cùng với các đối tượng bị bỏ sót; box ghép tọa độ của hai đối tượng chỉ chiếm 2–3\%. Hình~\ref{fig:examples} minh họa: trên hóa đơn, fast dừng sau 3 box; trên kệ hàng, fast chỉ sinh 4/46 box, trong khi slow tìm được gần đủ.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f09}
+\caption{F1@0.5 từng ảnh (greedy): (a) fast và (b) hybrid so với slow.}
+\label{fig:perimg}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\columnwidth]{f10}
+\caption{Phân loại box dự đoán của fast và slow (tập dev, seed 0–2): đúng, trùng, ghép lai, lệch vị trí và trên nền.}
+\label{fig:errtype}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\columnwidth]{f11}
+\caption{Ví dụ trên tập bal (greedy): box đúng màu xanh, box sai hoặc thừa màu cam.}
+\label{fig:examples}
+\end{figure}
+
+\subsection{Lấy mẫu so với greedy}
+Bài báo không nêu số lượt chạy. Với đồ án, lượt greedy không phải lúc nào cũng tốt hơn lấy mẫu (Bảng~\ref{tab:main}): slow greedy cao hơn trung bình lấy mẫu 2.7 điểm trên HierText và 3.1 điểm trên Dense200, nhưng fast greedy thấp hơn 2.9 điểm trên SROIE vì 10\% lượt sinh bị lặp tới giới hạn 8192 token (lấy mẫu: 0.7\%). Độ lệch chuẩn giữa các seed lên tới 1.9 điểm (Dense200 slow), cùng cỡ với chênh lệch so với bài báo; vì vậy một lượt chạy đơn lẻ không đủ để kết luận một cấu hình có tái hiện được hay không.
+
+\subsection{Độ chính xác tọa độ của NTP và MTP}
+Để kiểm tra trực tiếp chất lượng tọa độ, đồ án cho mô hình đọc lại 16\,165 box nhãn trên các ảnh train được giữ lại (teacher forcing) và so sánh tọa độ mà MTP đoán với tọa độ mà NTP đoán khi đã thấy các tọa độ trước đó của cùng box (Hình~\ref{fig:coord}). NTP có 68\% tọa độ lệch tối đa 1 bin, so với 59\% của MTP; mIoU tương ứng là 68.9 và 64.1. Khi giữ bản nháp MTP và chấm lại trong cửa sổ ±8 bin bằng xác suất NTP, tỉ lệ chỉ tăng lên 60\%: lỗi của MTP là những bước nhảy xa sang tọa độ của một đối tượng khác (sai số trung bình 48 bin trên HierText so với 18 bin của NTP), không phải lệch vài bin. Điều này khớp với lập luận của bài báo rằng các tọa độ trong một box phụ thuộc lẫn nhau và giải mã độc lập làm mất phụ thuộc đó.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\columnwidth]{f12}
+\caption{Tỉ lệ tọa độ lệch tối đa 1 bin khi đọc lại box nhãn: MTP, MTP chấm lại ±8 bin bằng NTP, và NTP thấy tiền tố.}
+\label{fig:coord}
+\end{figure}
+
+\subsection{Đối chiếu các khẳng định của bài báo}
+Bảng~\ref{tab:claims} tổng hợp các khẳng định chính của bài báo và kết quả kiểm tra tương ứng của đồ án.
+
+\begin{table}[!htb]
+\caption{Các khẳng định của bài báo và kết quả kiểm tra}
+\label{tab:claims}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.405\columnwidth}p{0.405\columnwidth}l@{}}
+\toprule
+Khẳng định & Kết quả tái hiện & Khớp \\
+\midrule
+Fast ≈ slow trên phát hiện & COCO: 77.7 / 76.7 & có \\
+Fast thua xa slow trên OCR & SROIE −27.8; HierText −14.4 & có \\
+Hybrid ≈ slow (bố cục, dày đặc) & $\rho = 90\%$ và $99\%$\textsuperscript{a} & có \\
+Hybrid không giúp OCR & $\rho \approx 0$; fallback 5–6\% & có \\
+Fast nhanh 3.6× slow (COCO) & 1.8× COCO; 3.5–3.6× OCR & một phần \\
+15.3 box/giây (H100) & 3.2 box/giây (RTX 6000) & phần cứng \\
+Ngưỡng hybrid 0.7 / 80 & mã dùng 0.9 / 60 & không \\
+Giá trị F1@mIoU Bảng 12 & 12/12 trong ±1.7 điểm & có \\
+\bottomrule
+\end{tabular}
+\tnote{\textsuperscript{a}$\rho$: phần khoảng cách fast→slow mà hybrid lấy lại, theo \eqref{eq:rho}.}
+\end{table}
+
+\subsection{Định vị theo câu mô tả (RefCOCOg)}
+Để kiểm tra một nhóm tác vụ khác, đồ án chạy 400 câu của RefCOCOg val (bản umd)~\cite{refcocog,umd}, sau khi lọc các ảnh trùng với tập train. Mỗi câu ứng với đúng một đối tượng nên đồ án báo Acc@0.5 và mIoU thay cho F1@mIoU; vì metric và số lượt chạy khác bài báo, chỉ so sánh xu hướng. Xu hướng giống bài báo (fast 70.8, hybrid 73.4, slow 72.4): hybrid cao nhất, slow sát hybrid, fast thấp hơn 1–2 điểm (Bảng~\ref{tab:refcoco}).
+
+\begin{table}[!htb]
+\caption{RefCOCOg val, 400 câu (Acc@0.5 / mIoU, ×100)}
+\label{tab:refcoco}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Chế độ & Tái hiện & Bài báo (F1@mIoU) \\
+\midrule
+fast & 89.25 / 76.4 & 70.8 \\
+hybrid (3 seed) & 91.17 / 79.0 & 73.4 \\
+slow (greedy) & 90.50 / 78.7 & 72.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Khác biệt giữa mã phát hành và bài báo}
+\begin{itemize}
+\item Ngưỡng hybrid trong mã là 0.9/60 bin, trong khi bài báo ghi 0.7/80; dòng 0.7/80 bị chú thích bỏ.
+\item \code{decode\_bbox\_avg} không lấy trung bình như tên gọi: mỗi tọa độ lấy argmax riêng, nên box của fast gần như tất định.
+\item Khối văn bản không bao giờ rơi về AR, điều này giải thích hybrid ≈ fast trên OCR.
+\item \code{generate} bỏ qua \code{do\_sample}, nên greedy phải đặt nhiệt độ 0; phạt lặp áp lên token ảnh, prompt và mọi bin đã sinh.
+\end{itemize}
+
+\subsection{Mở rộng: tinh chỉnh LoRA trên cùng GPU}
+Để kiểm tra GPU này có đủ cho huấn luyện nhẹ hay không, đồ án tinh chỉnh LoRA~\cite{lora} với $r = 16$ trên cả 7 phép chiếu của 36 lớp, fp16, gradient checkpointing~\cite{ckpt}, lô 1 × tích lũy 16, với mặt nạ kép NTP+MTP được viết lại bằng SDPA. Nhãn là câu trả lời slow của chính mô hình trên 1000 ảnh train (tự chưng cất, không cần nhãn người). Huấn luyện 2 epoch mất khoảng 5 giờ kể cả thời gian chờ VRAM, đỉnh VRAM khoảng 11\,GB. Với phiên bản C2 v2, F1@mIoU của fast trên tập bal tăng trên HierText (29.5 → 32.1), DocLayNet (67.1 → 71.6) và Dense200 (47.9 → 53.6), trong khi SROIE và COCO giữ trong khoảng 1 điểm; phiên bản C2 v1 cải thiện SROIE nhưng giảm trên Dense200 và COCO (Hình~\ref{fig:lora}). Kết quả này mới đạt được ở một seed huấn luyện.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\columnwidth]{f13}
+\caption{F1@mIoU fast của mô hình gốc và sau tinh chỉnh LoRA (C2 v1, C2 v2); vạch đen là slow gốc (greedy).}
+\label{fig:lora}
+\end{figure}
+
+\section{Thảo luận và kết luận}
+\textbf{Q1.} LocateAnything-3B chạy được trên GPU Turing 24\,GB ở fp16 với các bản vá runtime, đỉnh VRAM 7.0–7.6\,GB, và khớp fp32 với 99.4\% cặp box có IoU $\ge 0.95$. \textbf{Q2.} Các con số của Bảng 12 được tái hiện trong ±1.7 điểm trên bốn tập so sánh được, và mọi xu hướng chính đều khớp; ngoài ra đồ án giải thích được vì sao hybrid không giúp OCR. \textbf{Q3.} Toàn bộ đánh giá tốn khoảng 54 giờ GPU; thông lượng box thấp hơn H100 khoảng 5 lần, và tăng tốc của fast so với slow là 1.8–3.6 lần tùy độ dài đầu ra.
+
+\textbf{Hạn chế.} Đánh giá dùng 50 ảnh mỗi tập, nên các chênh lệch dưới khoảng 1.5 điểm chưa đủ tin cậy; kết quả COCO không so sánh trực tiếp được với bài báo. Số đo tốc độ chỉ lấy trên 6 ảnh mỗi tập. Đồ án chỉ tái hiện phần suy luận; huấn luyện lại từ đầu (256 GPU) và các ablation chỉ dùng COCO của bài báo nằm ngoài khả năng của một GPU 24\,GB.
+
+\textbf{Kết luận.} Kết quả của LocateAnything-3B tái hiện được trên một GPU thế hệ cũ, dùng chung, với chi phí khoảng 54 giờ GPU, miễn là xử lý đúng kiểu số, attention và cách lấy tập con. Hướng tiếp theo: chạy toàn bộ tập khi có GPU rảnh, đo tốc độ trên nhiều ảnh hơn, và cho hybrid kiểm tra lại cả khối văn bản để thu hẹp khoảng cách trên OCR.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{pix2seq} T. Chen, S. Saxena, L. Li, D. J. Fleet, and G. Hinton, ``Pix2seq: A language modeling framework for object detection,'' in \emph{Proc. ICLR}, 2022.
+\bibitem{qwenvl} S. Bai, K. Chen, X. Liu \emph{et al.}, ``Qwen2.5-VL technical report,'' arXiv:2502.13923, 2025.
+\bibitem{rexomni} Q. Jiang, J. Huo, X. Chen, Y. Xiong, Z. Zeng, Y. Chen, T. Ren, J. Yu, and L. Zhang, ``Detect anything via next point prediction,'' arXiv:2510.12798, 2025.
+\bibitem{la} S. Wang, S. Liu, Y. Kuang, X. Wei, Y. Liu, Z. Li, Y. Man, G. Chen, A. Tao, G. Liu, J. Kautz, L. Zhang, and Z. Yu, ``LocateAnything: Fast and high-quality vision-language grounding with parallel box decoding,'' arXiv:2605.27365, 2026.
+\bibitem{medusa} T. Cai, Y. Li, Z. Geng, H. Peng, J. D. Lee, D. Chen, and T. Dao, ``Medusa: Simple LLM inference acceleration framework with multiple decoding heads,'' in \emph{Proc. ICML}, 2024.
+\bibitem{mtp} F. Gloeckle, B. Y. Idrissi, B. Rozière, D. Lopez-Paz, and G. Synnaeve, ``Better \& faster large language models via multi-token prediction,'' in \emph{Proc. ICML}, 2024.
+\bibitem{flash2} T. Dao, ``FlashAttention-2: Faster attention with better parallelism and work partitioning,'' in \emph{Proc. ICLR}, 2024.
+\bibitem{magi} Sand AI, ``MagiAttention: A distributed attention towards linear scalability for ultra-long context, heterogeneous mask training,'' GitHub repository, 2025. [Online]. Available: \url{https://github.com/SandAI-org/MagiAttention}
+\bibitem{card} NVIDIA, ``LocateAnything-3B,'' Hugging Face model card, May 2026. [Online]. Available: \url{https://huggingface.co/nvidia/LocateAnything-3B}
+\bibitem{kimi} Kimi Team, ``Kimi-VL technical report,'' arXiv:2504.07491, 2025.
+\bibitem{qwen25} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{pytorch} A. Paszke, S. Gross, F. Massa \emph{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{hf} T. Wolf, L. Debut, V. Sanh \emph{et al.}, ``Transformers: State-of-the-art natural language processing,'' in \emph{Proc. EMNLP: System Demonstrations}, 2020.
+\bibitem{coco} T.-Y. Lin, M. Maire, S. Belongie \emph{et al.}, ``Microsoft COCO: Common objects in context,'' in \emph{Proc. ECCV}, 2014.
+\bibitem{sroie} Z. Huang, K. Chen, J. He \emph{et al.}, ``ICDAR2019 competition on scanned receipt OCR and information extraction,'' in \emph{Proc. ICDAR}, 2019.
+\bibitem{hiertext} S. Long, S. Qin, D. Panteleev, A. Bissacco, Y. Fujii, and M. Raptis, ``Towards end-to-end unified scene text detection and layout analysis,'' in \emph{Proc. CVPR}, 2022.
+\bibitem{doclaynet} B. Pfitzmann, C. Auer, M. Dolfi, A. S. Nassar, and P. Staar, ``DocLayNet: A large human-annotated dataset for document-layout segmentation,'' in \emph{Proc. KDD}, 2022.
+\bibitem{refcocog} J. Mao, J. Huang, A. Toshev, O. Camburu, A. Yuille, and K. Murphy, ``Generation and comprehension of unambiguous object descriptions,'' in \emph{Proc. CVPR}, 2016.
+\bibitem{umd} V. K. Nagaraja, V. I. Morariu, and L. S. Davis, ``Modeling context between objects for referring expression understanding,'' in \emph{Proc. ECCV}, 2016.
+\bibitem{lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen, ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. ICLR}, 2022.
+\bibitem{ckpt} T. Chen, B. Xu, C. Zhang, and C. Guestrin, ``Training deep nets with sublinear memory cost,'' arXiv:1604.06174, 2016.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,29 @@
+{
+  "created_at": "2026-11-10T16:26:57.821953+07:00",
+  "dataset_hashes": {
+    "anime.csv": {
+      "sha256": "26c27b66120342544f19c9acb575e3dcbf37d46d1898ae57be3167eb0284a845",
+      "bytes": 936463
+    },
+    "myntra_products_catalog.csv": {
+      "sha256": "41a53fb79223dde5775c2812d451ce361d7f21a77f5a1a7dedb1cb06587254af",
+      "bytes": 3156880
+    },
+    "netflix_titles.csv": {
+      "sha256": "7df8166ec178f05b79ad9fbe2be95816bccf14c88dfe30423f60001894b377e5",
+      "bytes": 2410660
+    },
+    "rating.csv": {
+      "sha256": "f2cf790539cff9c7ac462d546381493a5748fc22bedaaf3fbf32d2e10294ab62",
+      "bytes": 111404899
+    }
+  },
+  "app_source_hashes": {
+    "common.py": "593d82806ca3eaa95ca9e673ec6ee9ac40ab09bd6858d510a37157a9bf341b47",
+    "anime_recommender.py": "d03176f4a3356a4f932ccd3a13faf36637f408cef112525b0931f19868d27230",
+    "netflix_recommender.py": "fc676c3dcaf4ff076b9f228a465d7c9ac9aa28b62603d3e51f5c96ca48ac5871",
+    "myntra_recommender.py": "8dbd9e6da54d9a6e4fb9961ee3b0a11c0e7fab8dbebb8e8bf1122b599dae1f5d",
+    "netflix_app.py": "cb437824fc1288be06df6bcf02abff7a8ed124b5c1118a9aebcccce74fa649af",
+    "myntra_app.py": "968f4aa4be498edca85754ce6a44e177fe13039589466a99f1ace5d7d0f5062e"
+  }
+}

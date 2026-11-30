@@ -1,0 +1,11 @@
+﻿ProductName,ProductBrand,Gender,colors,price_band,metadata_soup
+DKNY Unisex Black & Grey Printed Medium Trolley Bag,DKNY,Unisex,"['black', 'gray']",high_price,brand_dkny gender_unisex color_black color_gray product_bag dkny unisex black grey printed medium trolley bag high_price
+EthnoVogue Women Beige & Grey Made to Measure Custom Made Kurta Set with Jacket,EthnoVogue,Women,"['beige', 'gray']",high_price,brand_ethnovogue gender_women color_beige color_gray product_kurta_set ethnovogue women beige grey made to measure custom made kurta set with jacket high_price
+SPYKAR Women Pink Alexa Super Skinny Fit High-Rise Clean Look Stretchable Cropped Jeans,SPYKAR,Women,['pink'],medium_price,brand_spykar gender_women color_pink product_jeans spykar women pink alexa super skinny fit high rise clean look stretchable cropped jeans medium_price
+Raymond Men Blue Self-Design Single-Breasted Bandhgala Suit,Raymond,Men,['blue'],high_price,brand_raymond gender_men color_blue product_suit raymond men blue self design single breasted bandhgala suit high_price
+Parx Men Brown & Off-White Slim Fit Printed Casual Shirt,Parx,Men,"['brown', 'white']",medium_price,brand_parx gender_men color_brown color_white product_shirt parx men brown off white slim fit printed casual shirt medium_price
+SHOWOFF Men Brown Solid Slim Fit Regular Shorts,SHOWOFF,Men,['brown'],medium_price,brand_showoff gender_men color_brown product_shorts showoff men brown solid slim fit regular shorts medium_price
+Parx Men Blue Slim Fit Checked Casual Shirt,Parx,Men,['blue'],medium_price,brand_parx gender_men color_blue product_shirt parx men blue slim fit checked casual shirt medium_price
+SPYKAR Women Burgundy Alexa Super Skinny Fit High-Rise Clean Look Stretchable Ankle Jeans,SPYKAR,Women,['maroon'],medium_price,brand_spykar gender_women color_maroon product_jeans spykar women burgundy alexa super skinny fit high rise clean look stretchable ankle jeans medium_price
+Parx Men Brown Tapered Fit Solid Regular Trousers,Parx,Men,"['brown', 'red']",low_price,brand_parx gender_men color_brown color_red product_trousers parx men brown tapered fit solid regular trousers low_price
+DKNY Unisex Black Large Trolley Bag,DKNY,Unisex,['black'],high_price,brand_dkny gender_unisex color_black product_bag dkny unisex black large trolley bag high_price

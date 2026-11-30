@@ -1,0 +1,3 @@
+# Depend on torch: install only after torch is in the venv, otherwise pip pulls torch over the network.
+peft
+accelerate

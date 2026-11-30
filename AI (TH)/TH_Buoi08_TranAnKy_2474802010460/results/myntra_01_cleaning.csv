@@ -1,0 +1,13 @@
+﻿metric,value
+source_rows,12491.0
+clean_rows,12491.0
+removed_rows,0.0
+duplicate_ids,0.0
+invalid_prices,0.0
+missing_primary_color_before,894.0
+inferred_color_rows,59.0
+unknown_color_rows,852.0
+iqr_outlier_rows_retained,1167.0
+unknown_product_type,1344.0
+price_q33,712.0
+price_q67,1299.0

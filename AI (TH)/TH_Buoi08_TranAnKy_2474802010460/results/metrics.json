@@ -1,0 +1,124 @@
+{
+  "seed": 42,
+  "executed_at": "2026-11-10T16:26:57.821953+07:00",
+  "python": "3.14.8",
+  "anime_cleaning": {
+    "source_anime": 12294,
+    "clean_anime": 12294,
+    "removed_anime": 0,
+    "duplicate_anime_ids": 0,
+    "unknown_episodes": 340,
+    "missing_genre": 62,
+    "missing_rating": 230,
+    "members_q25": 225.0,
+    "members_q75": 9437.0,
+    "source_rating_rows": 7813737,
+    "source_users": 73515,
+    "unrated_minus_one": 1476496,
+    "invalid_rating_or_user_rows": 0,
+    "orphan_rows": 10,
+    "duplicate_user_anime_pairs": 7,
+    "valid_rating_rows": 6337232,
+    "valid_users": 69600,
+    "removed_from_explicit_ratings": 1476505
+  },
+  "anime_models": [
+    {
+      "model": "count",
+      "fit_seconds": 0.06299770006444305,
+      "mean_query_ms": 1.0071250004693866,
+      "features": 43,
+      "sparse_memory_MB": 0.3237266540527344
+    },
+    {
+      "model": "tfidf",
+      "fit_seconds": 0.06398910004645586,
+      "mean_query_ms": 0.9986970003228635,
+      "features": 43,
+      "sparse_memory_MB": 0.3237266540527344
+    }
+  ],
+  "anime_mean_overlap_at_10": 0.8549999999999999,
+  "anime_diversity": [
+    {
+      "method": "single_profile",
+      "genre_jaccard_distance": 0.05,
+      "recommendation_count": 10
+    },
+    {
+      "method": "multi_interest",
+      "genre_jaccard_distance": 0.5160493827160494,
+      "recommendation_count": 10
+    }
+  ],
+  "anime_cold_start_change": {
+    "overlap_at_10": 0.9,
+    "jaccard_at_10": 0.8181818181818182
+  },
+  "netflix_cleaning": {
+    "source_rows": 6234,
+    "clean_rows": 6234,
+    "removed_rows": 0,
+    "duplicate_show_ids": 0,
+    "duplicate_titles": 66,
+    "invalid_dates_after_parse": 11
+  },
+  "netflix_models": [
+    {
+      "model": "count",
+      "fit_seconds": 0.13857259997166693,
+      "mean_query_ms": 1.5070130000822246,
+      "features": 16151,
+      "sparse_memory_MB": 0.6780738830566406
+    },
+    {
+      "model": "tfidf",
+      "fit_seconds": 0.13797419995535165,
+      "mean_query_ms": 1.4941029995679855,
+      "features": 16151,
+      "sparse_memory_MB": 0.6780738830566406
+    }
+  ],
+  "netflix_mean_overlap_at_10": 0.42000000000000004,
+  "netflix_app_ms": {
+    "initial": 4255.089500104077,
+    "cached": 176.2481000041589
+  },
+  "myntra_cleaning": {
+    "source_rows": 12491,
+    "clean_rows": 12491,
+    "removed_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_prices": 0,
+    "missing_primary_color_before": 894,
+    "inferred_color_rows": 59,
+    "unknown_color_rows": 852,
+    "iqr_outlier_rows_retained": 1167,
+    "unknown_product_type": 1344,
+    "price_q33": 712.0,
+    "price_q67": 1299.0
+  },
+  "myntra_models": [
+    {
+      "model": "count",
+      "fit_seconds": 0.310873799957335,
+      "mean_query_ms": 2.6022709999233484,
+      "features": 8418,
+      "sparse_memory_MB": 1.6047897338867188
+    },
+    {
+      "model": "tfidf",
+      "fit_seconds": 0.30642580008134246,
+      "mean_query_ms": 2.329740000423044,
+      "features": 8418,
+      "sparse_memory_MB": 1.6047897338867188
+    }
+  ],
+  "myntra_mean_overlap_at_10": 0.655,
+  "myntra_app_ms": {
+    "initial": 3918.2725000428036,
+    "cached": 281.3018000451848
+  },
+  "exercise_count": 40,
+  "final_assertions": "passed"
+}

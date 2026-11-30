@@ -1,0 +1,34 @@
+# P0 smoke test (SPEC §4.7). Read by scripts/smoke_test.py, not by la.config.
+# Everything runs greedy (temperature 0). Expected wall time < 30 min on a free GPU;
+# patched fp16 peak ~8.5-10 GB, fp32 reference ~16-19 GB (only if >= 18 GB free).
+job: smoke
+phase: P0
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null           # null = processor default (25600)
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, HierText, DocLayNet, Dense200, COCO]
+  subset: mini
+  n_images: 5
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [fast, hybrid, slow]
+  temperature: 0.0               # greedy; do_sample has no effect in this model
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+smoke:
+  min_free_gb: 11.0              # refuse to start below this (shared GPU)
+  identity_max_side: 1024        # unpatched runs only on images up to this size (else OOM)
+  fp32_min_free_gb: 18.0         # fp16 vs fp32 only if nvidia-smi shows this much free
+  probe_images: 2                # OCR images for the overflow probes
+  probe_mode: hybrid             # exercises both MTP and AR forwards
+  probe_max_new_tokens: 1024     # probes sync on every hook; keep them short
+  probe_flag_max: 20000.0
+  viz_modes: [slow, hybrid, fast]

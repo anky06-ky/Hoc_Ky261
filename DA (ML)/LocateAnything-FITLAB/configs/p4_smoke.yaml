@@ -1,0 +1,53 @@
+# P4 shake-out. `scripts/run_train.sh configs/p4_smoke.yaml --smoke` runs training.md §7
+# (20 steps on 8 samples at L~2k and ~8k: VRAM, s/step, GradScaler, SDPA kernel, adapter
+# round trip). Without --smoke it is a 2-epoch end-to-end run of the full loop on 8 samples.
+job: p4_smoke
+phase: P4
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: false, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  source: rex_internal
+  datasets: {SROIE: 1.0, DocLayNet: 1.0}
+  split_seed: 0
+  heldout_frac: 0.15
+  max_train_samples: 8
+  heldout_gen_subset: 4
+  heldout_loss_samples: 4
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+train:
+  seeds: [0]
+  epochs: 2
+  box_order: row
+  row_order: {tau: 0.5, min_overlap: 0.5, point_tol_bins: 10}
+  lora: {r: 16, alpha: 32, dropout: 0.05,
+         targets: [self_attn.q_proj, self_attn.k_proj, self_attn.v_proj, self_attn.o_proj,
+                   mlp.gate_proj, mlp.up_proj, mlp.down_proj],
+         backend: auto}
+  optim: {lr: 1.0e-4, weight_decay: 0.0, betas: [0.9, 0.999], eps: 1.0e-8,
+          warmup_frac: 0.05, schedule: cosine}
+  grad_accum: 4
+  max_grad_norm: 1.0
+  max_seq_len: 8192
+  max_blocks_per_sample: 64
+  mtp_loss_weight: 1.0
+  ce_chunk: 512
+  grad_checkpointing: true
+  amp: fp16
+  cache_vit_features: false
+  end_style: im_end
+  eval:
+    loss_every_epochs: 1
+    gen_every_epochs: 1
+    gen_modes: [hybrid]
+    gen_greedy: true
+    gen_seeds: []
+  early_stopping: {monitor: heldout_compat_f1_miou, mode: max, patience_evals: 4, min_delta: 0.002}
+  checkpoint: {dir: "/var/tmp/${USER}/la/ckpt", keep_last: 2, keep_best: true, every_epochs: 1}
+  resume: true
+runtime: {device: cuda, min_free_vram_gb: 14.0, wait_free_vram_max_min: 60}

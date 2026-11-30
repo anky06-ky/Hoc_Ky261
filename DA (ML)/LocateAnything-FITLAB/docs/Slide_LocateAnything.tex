@@ -1,0 +1,370 @@
+% Defense slides for the LocateAnything-3B course project (Vietnamese), built from BaoCao_LocateAnything.tex.
+% Build: tectonic -X compile Slide_LocateAnything.tex   (run inside docs/, figures in figs/)
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+
+\usefonttheme{professionalfonts}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.95]
+\setmathfont{texgyretermes-math.otf}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{microtype}
+\usepackage{multicol}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\heavyrulewidth}{1pt}
+
+% ---------------- Palette (same as the report) ----------------
+\definecolor{ablue}{HTML}{2F5597}  \definecolor{abluef}{HTML}{C6DAEF}
+\definecolor{ayel}{HTML}{BF9000}   \definecolor{ayelf}{HTML}{FFE699}
+\definecolor{agreen}{HTML}{548235} \definecolor{agreenf}{HTML}{E2F0D9}
+\definecolor{aorange}{HTML}{C55A11}\definecolor{aorangef}{HTML}{F8CBAD}
+\definecolor{apurple}{HTML}{5B4FB0}\definecolor{apurplef}{HTML}{D3D4F9}
+\definecolor{agray}{HTML}{7F7F7F}  \definecolor{agrayf}{HTML}{F2F2F2}
+\definecolor{ared}{HTML}{C00000}   \definecolor{aredf}{HTML}{F4B6B6}
+\definecolor{aregblue}{HTML}{E9EEF4}\definecolor{aregyel}{HTML}{FFF6DA}
+\definecolor{first}{HTML}{BFE2C9}\definecolor{second}{HTML}{E3EDB9}\definecolor{third}{HTML}{FFFAC1}
+\newcommand{\fst}[1]{\cellcolor{first}\textbf{#1}}
+\newcommand{\snd}[1]{\cellcolor{second}#1}
+\newcommand{\thd}[1]{\cellcolor{third}#1}
+\newcommand{\up}[1]{{\scriptsize\textcolor{agreen}{(+#1)}}}
+\newcommand{\dn}[1]{{\scriptsize\textcolor{ared}{(−#1)}}}
+
+\tikzset{
+  arr/.style={-{Latex[length=1.6mm,width=1.3mm]},line width=0.6pt,draw=black!80},
+  trn/.style={-{Latex[length=1.6mm,width=1.3mm]},line width=0.8pt,draw=aorange,dash pattern=on 2.2pt off 1.4pt},
+  stage/.style={draw=agray!55,line width=1.1pt,dash pattern=on 4pt off 2pt,rounded corners=2pt},
+  tab/.style={draw=black!70,fill=agrayf,line width=0.5pt,font=\small,inner sep=2.5pt,anchor=south west},
+  grp/.style={draw=black!75,line width=0.5pt,dash pattern=on 2pt off 1.2pt,rounded corners=4pt},
+  pbox/.style={draw=#1,fill=#1f,line width=0.5pt,rounded corners=2pt,align=center,font=\scriptsize,inner sep=2pt},
+  tk/.style={draw=#1,fill=#1f,line width=0.45pt,minimum width=4.1mm,minimum height=4.1mm,inner sep=0pt,
+     font=\scriptsize},
+  lbl/.style={font=\scriptsize,align=center},
+}
+\newcommand{\layerblk}[6]{%
+  \fill[#5f!55,draw=#5,line width=0.45pt] (#1,#2+#4) -- ++(0.16,0.12) -- ++(#3,0) -- ++(-0.16,-0.12) -- cycle;
+  \fill[#5!35,draw=#5,line width=0.45pt] (#1+#3,#2) -- ++(0.16,0.12) -- ++(0,#4) -- ++(-0.16,-0.12) -- cycle;
+  \fill[#5f,draw=#5,line width=0.45pt] (#1,#2) rectangle ++(#3,#4);
+  \node[rotate=90,font=\scriptsize] at (#1+#3/2,#2+#4/2) {#6};}
+\newcommand{\lock}[1]{\begin{scope}[shift={#1}]
+  \draw[line width=0.55pt,black!75] (-0.055,0.02) -- (-0.055,0.07) arc (180:0:0.055) -- (0.055,0.02);
+  \fill[black!75] (-0.085,-0.075) rectangle (0.085,0.03);\end{scope}}
+
+% ---------------- Beamer look ----------------
+\definecolor{vlured}{HTML}{D42032}
+\setbeamercolor{structure}{fg=ablue}
+\setbeamercolor{frametitle}{fg=ablue,bg=white}
+\setbeamercolor{footbar}{fg=white,bg=ablue}
+\setbeamercolor{title}{fg=ablue}
+\setbeamercolor{block title}{fg=white,bg=ablue}
+\setbeamercolor{block body}{bg=aregblue}
+\setbeamercolor{block title alerted}{fg=white,bg=aorange}
+\setbeamercolor{block body alerted}{bg=aorangef!45}
+\setbeamercolor{block title example}{fg=white,bg=agreen}
+\setbeamercolor{block body example}{bg=agreenf}
+\setbeamercolor{alerted text}{fg=aorange}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=black!70}
+\setbeamercolor{bibliography entry note}{fg=black!70}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.4ex,dp=1.6ex,leftskip=0.6cm,rightskip=0.4cm]{frametitle}
+    \insertframetitle\hfill\raisebox{-0.3\height}{\headlogos}
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.2pt,dp=0pt,leftskip=0pt,rightskip=0pt]{frametitle}%
+    \hspace*{0.6cm}{\color{vlured}\rule{\dimexpr\paperwidth-1.2cm\relax}{1.2pt}}%
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.4cm]{footbar}
+    \tiny LocateAnything-3B: tự chưng cất cho giải mã song song
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.4ex,dp=1ex,rightskip=0.4cm]{footbar}
+    \hfill\tiny\insertsection\quad\insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}}
+% ---------------- Logo (docs/Images/VLU_Logo_EN.png) ----------------
+\newcommand{\vlulogo}{Images/VLU_Logo_EN.png}
+\newcommand{\headlogos}{\includegraphics[height=0.6cm]{\vlulogo}}
+% big number + caption, for "key result" tiles
+\newcommand{\kpi}[3]{\begin{tikzpicture}
+  \node[fill=aregblue,rounded corners=4pt,minimum width=\linewidth,minimum height=2.3cm,align=center,inner sep=4pt,font=\footnotesize]
+    {\textcolor{#3}{\Large\bfseries #1}\\[1ex] #2};\end{tikzpicture}}
+
+\title{Tự chưng cất và tinh chỉnh khối box cho giải mã song song trong LocateAnything-3B}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+        \fill[vlured] ($(current page.north west)+(0,-2.1)$) rectangle ($(current page.north east)+(0,-2.18)$);
+    \node[anchor=west] at ($(current page.north west)+(0.6,-1.05)$) {\includegraphics[height=1.25cm]{\vlulogo}};
+    \node[anchor=east,align=right,font=\small\color{ablue}] at ($(current page.north east)+(-0.6,-1.05)$)
+      {\textbf{TRƯỜNG ĐẠI HỌC VĂN LANG}\\Trường Công nghệ Văn Lang\\Khoa Công nghệ Thông tin};
+    \fill[ablue] (current page.south west) rectangle ($(current page.south east)+(0,0.35)$);
+  \end{tikzpicture}
+  \vspace{2.0cm}
+  \begin{center}
+    {\scriptsize\color{agray}ĐỒ ÁN MÔN: HỌC MÁY ỨNG DỤNG}\\[0.8ex]
+    {\large\bfseries\color{ablue}Tự chưng cất và tinh chỉnh khối box\\[0.3ex]
+     cho giải mã song song trong mô hình định vị\\[0.3ex]
+     ngôn ngữ thị giác LocateAnything-3B\par}
+    \vspace{0.2ex}{\color{vlured}\rule{0.35\textwidth}{1.2pt}}\\[0.8ex]
+    {\small\textbf{Sinh viên thực hiện}}\\[0.5ex]
+    {\footnotesize\renewcommand{\arraystretch}{1.0}%
+    \begin{tabular}{l@{\hspace{1.5em}}l}
+      Nguyễn Thành Phong & 2474802010304 \\
+      Trần An Kỳ & 2474802010460 \\
+      Nguyễn Ngọc Hân & 2474802010533 \\
+      Nguyễn Hoàng Hải & 2474802010099 \\
+    \end{tabular}}\\[1.2ex]
+    {\small\textbf{Giảng viên hướng dẫn:} ThS.\ Nguyễn Thái Anh}
+  \end{center}
+\end{frame}
+
+% =====================================================================
+\section{Động lực}
+\begin{frame}{Động lực và vấn đề}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      Bảng 12, bài báo gốc~\cite{b4} (F1@mIoU)\\[0.8ex]
+      \begin{tabular}{l|ccc}
+        \toprule
+         & fast & hybrid & slow \\
+        \midrule
+        SROIE & \textcolor{aorange}{\textbf{38.8}} & 39.3 & \textbf{64.4} \\
+        HierText & \textcolor{aorange}{\textbf{28.8}} & 29.1 & \textbf{43.2} \\
+        DocLayNet & 67.2 & 77.7 & \textbf{80.4} \\
+        Dense200 & 46.8 & 61.3 & \textbf{61.5} \\
+        COCO & 52.2 & 54.7 & \textbf{55.1} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item VLM sinh box \textbf{từng token}~\cite{b1,b2,b3} $\to$ chậm khi có hàng trăm box
+        \item LocateAnything~\cite{b4}: \textbf{cả box trong 1 lượt} (MTP~\cite{b6}), nhanh 3.6$\times$ trên H100~\cite{b4}
+        \item Nhưng thua slow \alert{\textbf{14--26 điểm}} ở OCR, hybrid không cứu được
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{3ex}
+  \centering
+  \tikz\node[fill=aorange,text=white,rounded corners=4pt,inner xsep=12pt,inner ysep=6pt,font=\small\bfseries]
+    {Nơi cần tốc độ nhất (hóa đơn, tài liệu, chữ) lại là nơi fast thua nặng nhất};
+\end{frame}
+
+\newcommand{\rqbox}[4]{\tikz\node[fill=aregblue,rounded corners=4pt,inner xsep=10pt,inner ysep=9pt]
+  {\makebox[1.7cm][l]{\textcolor{ablue}{\Large\bfseries #1}}\parbox[c]{9.4cm}{\raggedright\small #2}\makebox[2.2cm][r]{\textcolor{#4}{\bfseries #3}}};\par\vspace{1.6ex}}
+\begin{frame}{Câu hỏi nghiên cứu}
+  \vspace{2ex}\centering
+  \rqbox{RQ1}{Vì sao chế độ giải mã song song (fast) của LocateAnything-3B thua chế độ tự hồi quy (slow) nặng nhất ở bố cục thẳng hàng như hóa đơn, tài liệu, chữ trong cảnh?}{$\to$ C5}{ablue}
+  \rqbox{RQ2}{Có thể thu hẹp khoảng cách giữa fast và slow bằng huấn luyện nhẹ trên một GPU 24 GB, không cần nhãn mới và không làm giảm điểm trên COCO, RefCOCOg hay không?}{$\to$ C2}{agreen}
+  \rqbox{RQ3}{Sự phụ thuộc giữa bốn tọa độ $x_1, y_1, x_2, y_2$ của một box nên được mô hình hóa bằng một head nhỏ riêng hay bên trong mạng chính?}{$\to$ C3, C3b}{aorange}
+\end{frame}
+
+% =====================================================================
+\section{Công trình liên quan}
+\begin{frame}{Công trình liên quan và khoảng trống nghiên cứu}
+  \centering\footnotesize\renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{3.6cm}|c}
+    \toprule
+    \textbf{Hướng} & \textbf{Công trình đi trước} & \textbf{Khoảng trống} & \textbf{Đóng góp} \\
+    \midrule
+    Định vị bằng VLM & Pix2seq~\cite{b1}, Qwen2.5-VL~\cite{b2}, Rex-Omni~\cite{b3}, LocateAnything~\cite{b4} & Chưa có phân tích \emph{định lượng} vì sao MTP thua ở OCR & \textcolor{ablue}{\textbf{C5}} \\
+    Sửa giải mã song song & GroundAnything~\cite{b14}: train lại nhiều giai đoạn (SFT + GRPO) & Các cách sửa hiện có cần \textbf{train lại lớn} với dữ liệu lớn & \textcolor{agreen}{\textbf{C2}} \\
+    Chưng cất, tinh chỉnh & Seq-KD~\cite{b10}, CLLM~\cite{b11}, MTP tự chưng cất~\cite{mtpsd}, LoRA~\cite{b12}, EWC~\cite{b13}, GRPO~\cite{b21} & Tự chưng cất chưa thấy áp dụng cho khối tọa độ của VLM định vị (theo khảo sát của nhóm) & \textcolor{agreen}{\textbf{C2}} \\
+    Giải mã song song & Medusa~\cite{b5}, MTP~\cite{b6}, Speculative~\cite{b7}, Hydra~\cite{b8}, Mask-Predict~\cite{b9}, LoRA có cổng~\cite{gatedlora} & 4 tọa độ trong một khối được đoán \textbf{độc lập} & \textcolor{aorange}{\textbf{C3b}} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% =====================================================================
+\section{Mô hình}
+\begin{frame}{Mô hình LocateAnything-3B~\cite{b4}}
+  \centering
+  \resizebox{\textwidth}{!}{\input{figs/fig_arch.tex}}\\[2ex]
+  {\small MoonViT~\cite{kimi} $\to$ projector $\to$ Qwen2.5~\cite{qwen25}\quad·\quad mỗi box = 6 token\quad(hình vẽ lại theo~\cite{b4})\\ Chạy lại trên RTX 6000: fp16 + SDPA của PyTorch~\cite{pytorch} thay FlashAttention-2~\cite{b15}}
+\end{frame}
+
+% =====================================================================
+\section{Phương pháp}
+\begin{frame}{Phương pháp: C2 tự chưng cất và C3b tinh chỉnh khối box}
+  \centering
+  \resizebox{0.82\textwidth}{!}{\input{figs/fig_train.tex}}\\[0.2ex]
+  {\tiny Ảnh: SROIE~\cite{b16}, HierText~\cite{b17}, DocLayNet~\cite{b18}, COCO~\cite{b19}, Dense200~\cite{b3}}\\[0.4ex]
+  {\footnotesize \textbf{C2}: slow của chính mô hình làm nhãn giả để dạy fast (LoRA, không cần nhãn người; tương tự~\cite{mtpsd})\\
+   \textbf{C3b}: đưa bản nháp vào lại để sửa 4 tọa độ, LoRA có cổng~\cite{gatedlora} giữ slow nguyên vẹn}
+\end{frame}
+
+% =====================================================================
+\section{Kết quả}
+\begin{frame}{RQ1 -- Fast sai ở đâu? (C5)}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \centering\includegraphics[width=\linewidth]{figs/chart_errors.pdf}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{itemize}
+        \item Lỗi chính: \alert{box trên nền} (lặp) và \alert{bỏ sót}
+        \item Box ghép lai: chỉ $\le 0.7$ điểm
+        \item Sai \textbf{tự tin} $\Rightarrow$ hybrid không kích hoạt
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{RQ2 -- C2 v2 thu hẹp khoảng cách}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering\small
+      \begin{tabular}{l|cc|c}
+        \toprule
+        Fast & gốc & \textbf{C2 v2} & $\Delta$ \\
+        \midrule
+        SROIE~\cite{b16} & 38.1 & \textbf{39.0} & \textcolor{agreen}{+0.9} \\
+        HierText~\cite{b17} & 29.5 & \textbf{32.1} & \textcolor{agreen}{+2.6} \\
+        DocLayNet~\cite{b18} & 67.1 & \textbf{71.6} & \textcolor{agreen}{+4.6} \\
+        Dense200~\cite{b3} & 47.9 & \textbf{53.6} & \textcolor{agreen}{+5.7} \\
+        COCO~\cite{b19} & \textbf{77.7} & 76.7 & \textcolor{ared}{$-1.0$} \\
+        \bottomrule
+      \end{tabular}\\[1.2ex]
+      {\footnotesize 50 ảnh/bộ; seed huấn luyện 0, trung bình 3 seed giải mã\\ RefCOCOg~\cite{b20}: fast giữ nguyên 89.25}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering\includegraphics[width=\linewidth]{figs/chart_c2.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{RQ2 -- Ví dụ trên SROIE~\cite{b16}}
+  \centering
+  \includegraphics[height=5.5cm,trim=0 112.8bp 0 0,clip]{figs/real/qual.png}\\[0.6ex]
+  {\footnotesize\textcolor{pink!80!red}{\rule{3mm}{2mm}} Nhãn thật\quad
+   \textcolor{ablue}{\rule{3mm}{2mm}} Box đúng (IoU $\ge 0.5$)\quad
+   \textcolor{aorange}{\rule{3mm}{2mm}} Box thừa}\\[0.8ex]
+  \tikz\node[fill=aregblue,rounded corners=4pt,inner xsep=12pt,inner ysep=6pt,font=\small]
+    {Fast gốc: \textbf{3 box}\quad$\to$\quad C2 v2: \textbf{43 box}; F1@0.5 (chỉ xét box) \alert{\textbf{8 $\to$ 84}}, slow 94};
+\end{frame}
+
+\begin{frame}{RQ3 -- Head nhỏ (C3) hay mạng chính (C3b)?}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering\small
+      Head C3 trên 16\,165 khối held-out (mIoU)\\[0.6ex]
+      \begin{tabular}{l|c|cc}
+        \toprule
+        mIoU & MTP gốc & C3 v1 & C3 v2 \\
+        \midrule
+        SROIE & 75.4 & \textbf{78.2} & 78.1 \\
+        HierText & 61.8 & \textbf{62.1} & 61.8 \\
+        DocLayNet & \textbf{78.7} & 78.3 & 77.7 \\
+        COCO & \textbf{38.9} & 37.9 & 37.7 \\
+        \midrule
+        Tất cả & 64.6 & \textbf{65.2} & 64.9 \\
+        \bottomrule
+      \end{tabular}\\[1ex]
+      {\footnotesize \alert{Kết quả âm}: chỉ +0.3--0.6 mIoU,\\ sửa khối lệch xa nhưng làm hỏng khối gần đúng}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering\small C3b: LoRA có cổng, đưa bản nháp vào lại mạng chính\\[0.8ex]
+      \begin{columns}[T]
+        \begin{column}{0.47\linewidth}\kpi{32\%}{tọa độ bị hỏng kiểu\\box lân cận được sửa đúng}{agreen}\end{column}
+        \begin{column}{0.47\linewidth}\kpi{62\%}{tọa độ đúng\\được giữ nguyên}{ared}\end{column}
+      \end{columns}\vspace{1ex}
+      {\footnotesize Trên khối held-out (trên batch huấn luyện: 59\% và 97\%).\\ Chưa có đánh giá ghép cặp trên tập bal.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Kết luận}
+\begin{frame}{Kết luận}
+  \begin{block}{Trả lời câu hỏi nghiên cứu}
+    \textbf{RQ1}\; Fast thua vì luồng MTP sinh sai \emph{tập box} (box lặp trên nền, bỏ sót đối tượng), không phải vì tọa độ lệch vài bin hay box ghép lai.\\[0.5ex]
+    \textbf{RQ2}\; Có, một phần: tự chưng cất từ slow giúp fast tăng 2.6--5.7 điểm trên HierText, DocLayNet, Dense200; fast giữ RefCOCOg và COCO greedy (lấy mẫu $-1.0\pm1.0$).\\[0.5ex]
+    \textbf{RQ3}\; Head nhỏ C3 trên đặc trưng đóng băng thất bại; C3b trên held-out mới sửa $\sim$1/3 tọa độ hỏng, giữ 62\% tọa độ đúng.
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{alertblock}{Hạn chế}
+        Chỉ 1/3 seed huấn luyện qua bộ chọn chống quên\\ Tập đánh giá nhỏ (50 ảnh/bộ)
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{exampleblock}{Hướng tiếp theo}
+        Đánh giá C3b + C2 v2\\ Box-GRPO~\cite{b21}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section*{Tài liệu tham khảo}
+
+\begin{frame}{Tài liệu tham khảo}
+  \vspace*{-3ex}\fontsize{4.8}{5.5}\selectfont
+  \begin{multicols}{2}
+  \begin{thebibliography}{99}
+  \setlength{\itemsep}{0pt}
+        \bibitem{b4} S. Wang, S. Liu, Y. Kuang \textit{et al.}, “LocateAnything: Fast and high-quality vision-language grounding with parallel box decoding,” arXiv:2605.27365, 2026.
+  \bibitem{b1} T. Chen, S. Saxena, L. Li, D. J. Fleet, and G. Hinton, “Pix2seq: A language modeling framework for object detection,” in \textit{Proc. ICLR}, 2022.
+  \bibitem{b2} S. Bai, K. Chen, X. Liu \textit{et al.}, “Qwen2.5-VL technical report,” arXiv:2502.13923, 2025.
+  \bibitem{b3} Q. Jiang, J. Huo, X. Chen \textit{et al.}, “Detect anything via next point prediction,” arXiv:2510.12798, 2025.
+  \bibitem{b6} F. Gloeckle, B. Y. Idrissi, B. Rozière, D. Lopez-Paz, and G. Synnaeve, “Better \& faster large language models via multi-token prediction,” in \textit{Proc. ICML}, 2024.
+  \bibitem{b14} Q. Yu, L. Fan, B. Ping \textit{et al.}, “GroundAnything: Reconciling parallel decoding with precise visual grounding at flash speed,” arXiv:2609.39600, 2026.
+  \bibitem{b10} Y. Kim and A. M. Rush, “Sequence-level knowledge distillation,” in \textit{Proc. EMNLP}, 2016.
+  \bibitem{b11} S. Kou, L. Hu, Z. He, Z. Deng, and H. Zhang, “CLLMs: Consistency large language models,” in \textit{Proc. ICML}, 2024.
+  \bibitem{mtpsd} J. Kirchenbauer, A. Hans, B. Bartoldson, M. Goldblum, A. Panda, and T. Goldstein, “Multi-token prediction via self-distillation,” arXiv:2602.06019, 2026.
+  \bibitem{b12} E. J. Hu, Y. Shen, P. Wallis \textit{et al.}, “LoRA: Low-rank adaptation of large language models,” in \textit{Proc. ICLR}, 2022.
+  \bibitem{b13} J. Kirkpatrick, R. Pascanu, N. Rabinowitz \textit{et al.}, “Overcoming catastrophic forgetting in neural networks,” \textit{PNAS}, vol. 114, no. 13, pp. 3521–3526, 2017.
+  \bibitem{b21} Z. Shao, P. Wang, Q. Zhu \textit{et al.}, “DeepSeekMath: Pushing the limits of mathematical reasoning in open language models,” arXiv:2402.03300, 2024.
+  \bibitem{b5} T. Cai, Y. Li, Z. Geng \textit{et al.}, “Medusa: Simple LLM inference acceleration framework with multiple decoding heads,” in \textit{Proc. ICML}, 2024.
+  \bibitem{b7} Y. Leviathan, M. Kalman, and Y. Matias, “Fast inference from transformers via speculative decoding,” in \textit{Proc. ICML}, 2023.
+  \bibitem{b8} Z. Ankner, R. Parthasarathy, A. Nrusimha, C. Rinard, J. Ragan-Kelley, and W. Brandon, “Hydra: Sequentially-dependent draft heads for Medusa decoding,” arXiv:2402.05109, 2024.
+  \bibitem{b9} M. Ghazvininejad, O. Levy, Y. Liu, and L. Zettlemoyer, “Mask-Predict: Parallel decoding of conditional masked language models,” in \textit{Proc. EMNLP-IJCNLP}, 2019.
+  \bibitem{gatedlora} M. Samragh, A. Kundu, D. Harrison \textit{et al.}, “Your LLM knows the future: Uncovering its multi-token prediction potential,” arXiv:2507.11851, 2025.
+  \bibitem{kimi} Kimi Team, “Kimi-VL technical report,” arXiv:2504.07491, 2025.
+  \bibitem{qwen25} A. Yang, B. Yang, B. Zhang \textit{et al.}, “Qwen2.5 technical report,” arXiv:2412.15115, 2024.
+  \bibitem{pytorch} A. Paszke, S. Gross, F. Massa \textit{et al.}, “PyTorch: An imperative style, high-performance deep learning library,” in \textit{Proc. NeurIPS}, 2019.
+  \bibitem{b15} T. Dao, “FlashAttention-2: Faster attention with better parallelism and work partitioning,” in \textit{Proc. ICLR}, 2024.
+  \bibitem{b16} Z. Huang, K. Chen, J. He \textit{et al.}, “ICDAR2019 competition on scanned receipt OCR and information extraction,” in \textit{Proc. ICDAR}, 2019.
+  \bibitem{b17} S. Long, S. Qin, D. Panteleev, A. Bissacco, Y. Fujii, and M. Raptis, “Towards end-to-end unified scene text detection and layout analysis,” in \textit{Proc. CVPR}, 2022.
+  \bibitem{b18} B. Pfitzmann, C. Auer, M. Dolfi, A. S. Nassar, and P. Staar, “DocLayNet: A large human-annotated dataset for document-layout segmentation,” in \textit{Proc. KDD}, 2022.
+  \bibitem{b19} T.-Y. Lin, M. Maire, S. Belongie \textit{et al.}, “Microsoft COCO: Common objects in context,” in \textit{Proc. ECCV}, 2014.
+  \bibitem{b20} J. Mao, J. Huang, A. Toshev, O. Camburu, A. Yuille, and K. Murphy, “Generation and comprehension of unambiguous object descriptions,” in \textit{Proc. CVPR}, 2016.
+  \end{thebibliography}
+  \end{multicols}
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+  \centering\vfill
+  \includegraphics[height=1.3cm]{\vlulogo}\\[4ex]
+  {\Huge\bfseries\color{ablue} Cảm ơn Thầy và các bạn\\[1ex] đã lắng nghe!}\\[3ex]
+  {\large Hỏi \& Đáp}\\[2ex]
+  {\small Nhóm cảm ơn Trường Đại học Văn Lang đã cung cấp hạ tầng tính toán FITLAB.}
+  \vfill
+\end{frame}
+
+\end{document}

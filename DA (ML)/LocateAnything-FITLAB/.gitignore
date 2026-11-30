@@ -1,0 +1,48 @@
+.venv/
+runs/
+models/
+datasets/
+wheels/
+__pycache__/
+*.pyc
+.venv311/
+.pytest_cache/
+# NVIDIA model code copy: license-restricted, re-fetch from HF instead of committing
+refs/
+.venv-coder/
+.venv-coder312/
+.venv312/
+cache/
+*.pdf
+# ...except the report, slides and chart PDFs in docs/
+!docs/**/*.pdf
+.ipynb_checkpoints/
+
+# local tools and NFS/editor leftovers
+tools/
+.fuse_hidden*
+.vscode/
+.idea/
+*.swp
+
+# OS leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX build leftovers
+*.log
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.xdv

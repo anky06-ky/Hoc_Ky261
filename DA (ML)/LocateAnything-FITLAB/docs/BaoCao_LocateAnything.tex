@@ -1,0 +1,349 @@
+% Course report: LocateAnything-3B on FITLAB (Vietnamese), IEEE conference format (two columns, A4).
+% Page format follows "template đích/Học Máy Ứng Dụng_261.docx" (IEEE conference template);
+% figure style (3D diagrams, pastel Office palette, dashed stage frames, lock = frozen,
+% dashed orange = trainable, real images inside diagrams) follows arXiv 2503.06661.
+% Build: tectonic -X compile BaoCao_LocateAnything.tex   (charts: python figs/make_charts.py;
+% Fig. 1: PYTHONPATH=src python docs/figs/make_qual_small.py docs/figs/real/qual_small.png from the repo root)
+% Limit: 6 pages including references.
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.95]
+\setmathfont{texgyretermes-math.otf}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{microtype}
+\usepackage[font=small,labelsep=period,justification=justified,singlelinecheck=false]{caption}
+\captionsetup[table]{position=bottom,skip=4pt}
+\renewcommand{\thetable}{\arabic{table}}
+\setlength{\heavyrulewidth}{1pt}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\arraystretch}{1.08}
+
+% ---------------- Palette of the reference paper (Office pastel) ----------------
+\definecolor{ablue}{HTML}{2F5597}  \definecolor{abluef}{HTML}{C6DAEF}
+\definecolor{ayel}{HTML}{BF9000}   \definecolor{ayelf}{HTML}{FFE699}
+\definecolor{agreen}{HTML}{548235} \definecolor{agreenf}{HTML}{E2F0D9}
+\definecolor{aorange}{HTML}{C55A11}\definecolor{aorangef}{HTML}{F8CBAD}
+\definecolor{apurple}{HTML}{5B4FB0}\definecolor{apurplef}{HTML}{D3D4F9}
+\definecolor{agray}{HTML}{7F7F7F}  \definecolor{agrayf}{HTML}{F2F2F2}
+\definecolor{ared}{HTML}{C00000}   \definecolor{aredf}{HTML}{F4B6B6}
+\definecolor{aregblue}{HTML}{E9EEF4}\definecolor{aregyel}{HTML}{FFF6DA}
+% ranking highlights of the reference tables
+\definecolor{first}{HTML}{BFE2C9}\definecolor{second}{HTML}{E3EDB9}\definecolor{third}{HTML}{FFFAC1}
+\newcommand{\fst}[1]{\cellcolor{first}\textbf{#1}}
+\newcommand{\snd}[1]{\cellcolor{second}#1}
+\newcommand{\thd}[1]{\cellcolor{third}#1}
+\newcommand{\up}[1]{{\scriptsize\textcolor{black!55}{(+#1)}}}
+\newcommand{\dn}[1]{{\scriptsize\textcolor{ared}{(−#1)}}}
+
+\tikzset{
+  arr/.style={-{Latex[length=1.6mm,width=1.3mm]},line width=0.6pt,draw=black!80},
+  trn/.style={-{Latex[length=1.6mm,width=1.3mm]},line width=0.8pt,draw=aorange,dash pattern=on 2.2pt off 1.4pt},
+  stage/.style={draw=agray!55,line width=1.1pt,dash pattern=on 4pt off 2pt,rounded corners=2pt},
+  tab/.style={draw=black!70,fill=agrayf,line width=0.5pt,font=\small,inner sep=2.5pt,anchor=south west},
+  grp/.style={draw=black!75,line width=0.5pt,dash pattern=on 2pt off 1.2pt,rounded corners=4pt},
+  pbox/.style={draw=#1,fill=#1f,line width=0.5pt,rounded corners=2pt,align=center,font=\scriptsize,inner sep=2pt},
+  tk/.style={draw=#1,fill=#1f,line width=0.45pt,minimum width=4.1mm,minimum height=4.1mm,inner sep=0pt,
+     font=\scriptsize},
+  lbl/.style={font=\scriptsize,align=center},
+}
+% 3D layer block: x, y, width, height, colour name (<c> and <c>f defined), rotated label
+\newcommand{\layerblk}[6]{%
+  \fill[#5f!55,draw=#5,line width=0.45pt] (#1,#2+#4) -- ++(0.16,0.12) -- ++(#3,0) -- ++(-0.16,-0.12) -- cycle;
+  \fill[#5!35,draw=#5,line width=0.45pt] (#1+#3,#2) -- ++(0.16,0.12) -- ++(0,#4) -- ++(-0.16,-0.12) -- cycle;
+  \fill[#5f,draw=#5,line width=0.45pt] (#1,#2) rectangle ++(#3,#4);
+  \node[rotate=90,font=\scriptsize] at (#1+#3/2,#2+#4/2) {#6};}
+% padlock (frozen)
+\newcommand{\lock}[1]{\begin{scope}[shift={#1}]
+  \draw[line width=0.55pt,black!75] (-0.055,0.02) -- (-0.055,0.07) arc (180:0:0.055) -- (0.055,0.02);
+  \fill[black!75] (-0.085,-0.075) rectangle (0.085,0.03);\end{scope}}
+
+\begin{document}
+
+\title{Tự chưng cất và tinh chỉnh khối box cho giải mã song song trong mô hình định vị ngôn ngữ thị giác LocateAnything-3B}
+
+\author{
+\IEEEauthorblockN{Nguyễn Thành Phong}
+\IEEEauthorblockA{MSSV: 2474802010304\\ Trường Đại học Văn Lang\\ TP. Hồ Chí Minh, Việt Nam}
+\and
+\IEEEauthorblockN{Trần An Kỳ}
+\IEEEauthorblockA{MSSV: 2474802010460\\ Trường Đại học Văn Lang\\ TP. Hồ Chí Minh, Việt Nam}
+\and
+\IEEEauthorblockN{Nguyễn Ngọc Hân}
+\IEEEauthorblockA{MSSV: 2474802010533\\ Trường Đại học Văn Lang\\ TP. Hồ Chí Minh, Việt Nam}
+\and
+\IEEEauthorblockN{Nguyễn Hoàng Hải}
+\IEEEauthorblockA{MSSV: 2474802010099\\ Trường Đại học Văn Lang\\ TP. Hồ Chí Minh, Việt Nam}
+}
+
+\maketitle
+
+{\small\bfseries\noindent\textit{Tóm tắt:} LocateAnything-3B là mô hình ngôn ngữ thị giác sinh box theo khối song song: ở chế độ fast, mỗi box gồm 6 token được đoán trong một lượt forward nhờ multi-token prediction (MTP), nhanh hơn chế độ tự hồi quy (slow) 2 đến 4 lần nhưng thua slow rất xa trên hóa đơn, chữ trong cảnh và tài liệu. Đồ án tái hiện mô hình trên GPU Turing 24 GB dùng chung, xây dựng giao thức đánh giá ghép cặp trên tập con cân bằng của năm bộ dữ liệu và chỉ ra rằng khoảng cách chủ yếu đến từ box thừa trên nền, box lặp và đối tượng bị bỏ sót; box ghép lai giữa hai đối tượng chỉ chiếm dưới 1 điểm F1. Từ đó đồ án đề xuất tự chưng cất: dùng câu trả lời slow của chính mô hình làm nhãn giả để huấn luyện LoRA cho luồng MTP, không cần nhãn người. Phiên bản v2, với nhãn giả cho cả ảnh tự nhiên và bộ chọn checkpoint chống quên, tăng F1@mIoU của fast trên HierText, DocLayNet và Dense200 lần lượt 2.6, 4.6 và 5.7 điểm, thu hẹp khoảng cách giữa fast và slow trên DocLayNet từ 12.4 xuống 8.3 điểm, không giảm COCO khi giải mã greedy (lấy mẫu: −1.0 ± 1.0) và giữ nguyên Acc@0.5 của fast trên RefCOCOg. Đồ án cũng báo cáo một kết quả âm cho head tọa độ phụ thuộc và đề xuất tinh chỉnh khối box theo bản nháp với LoRA có cổng.\par}
+
+\vspace{1ex}
+{\small\bfseries\noindent\textit{Từ khóa:} định vị thị giác, giải mã song song, multi-token prediction, tự chưng cất, LoRA, nhận dạng chữ, phân tích lỗi\par}
+\vspace{1ex}
+
+
+\section{Giới thiệu}
+Các mô hình ngôn ngữ thị giác (VLM) hiện nay định vị đối tượng bằng cách sinh tọa độ dưới dạng token và giải mã lần lượt từng token \cite{b1,b2,b3}. Cách này chậm khi ảnh có hàng trăm đối tượng vì số lượt forward tỉ lệ với số token đầu ra. LocateAnything \cite{b4} đề xuất Parallel Box Decoding: mỗi box là một khối 6 token (\texttt{<box>}, $x_1$, $y_1$, $x_2$, $y_2$, \texttt{</box>}) được đoán trong một lượt forward nhờ MTP \cite{b5,b6}. Mô hình có ba chế độ: \textit{fast} (MTP thuần), \textit{slow} (tự hồi quy, next-token prediction, NTP) và \textit{hybrid} (MTP, quay về NTP khi khối sai cú pháp hoặc tọa độ lưỡng lự).
+
+% ---------------- Teaser (real data) ----------------
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/real/qual_small.png}
+\caption{\textbf{Khoảng cách giữa fast và slow trên một hóa đơn SROIE \cite{b16} (giải mã greedy).} Fast gốc dừng sau 3 box trên 50 nhãn; fast sau tự chưng cất C2 v2 đọc gần đủ hóa đơn (F1@0.5 chỉ xét box = 84), sát slow gốc (94). Ảnh có mức tăng lớn nhất trong các ảnh bal có 8 đến 60 nhãn, không phải ảnh điển hình.}
+\label{fig:teaser}
+\end{figure}
+
+Bảng 12 của bài báo gốc \cite{b4} cho thấy fast gần bằng slow trên COCO (52.2 so với 55.1 F1@mIoU) nhưng thua rất xa trên văn bản thẳng hàng (SROIE 38.8 so với 64.4; HierText 28.8 so với 43.2; minh họa ở Hình~\ref{fig:teaser}), và hybrid hầu như không giúp được (SROIE 39.3). Đồ án trả lời ba câu hỏi. \textbf{RQ1}: vì sao giải mã song song thua nặng nhất ở bố cục thẳng hàng, do tọa độ lệch vài bin, do box ghép lai hay do sinh sai tập box? \textbf{RQ2}: có thu hẹp được khoảng cách bằng huấn luyện nhẹ trên một GPU 24 GB, không cần nhãn mới và không làm giảm điểm trên COCO, RefCOCOg hay không? \textbf{RQ3}: sự phụ thuộc giữa bốn tọa độ của một box nên được mô hình hóa trong một head nhỏ hay bên trong mạng chính?
+
+Các đóng góp (đánh số theo kế hoạch ban đầu C1–C5) gồm: (i) tái hiện LocateAnything-3B trên GPU Turing bằng fp16 và các bản vá attention, kèm giao thức đánh giá ghép cặp; (ii) phân tích lỗi định lượng (C5) theo loại lỗi và theo từng tọa độ; (iii) tự chưng cất AR→song song (C2) không cần nhãn, có nhánh đối chứng dùng nhãn thật, chẩn đoán hiện tượng quên ở v1 và cơ chế chọn checkpoint chống quên ở v2; (iv) head tọa độ phụ thuộc (C3, kết quả âm có chẩn đoán) và tinh chỉnh khối box theo bản nháp với LoRA có cổng (C3b).
+
+\section{Công trình liên quan}
+\textit{Định vị bằng VLM.} Pix2seq \cite{b1} biểu diễn phát hiện đối tượng như mô hình hóa ngôn ngữ với tọa độ lượng tử hóa thành token. Qwen2.5-VL \cite{b2} và Rex-Omni \cite{b3} mở rộng sang nhiều tác vụ định vị và sinh tọa độ tuần tự. LocateAnything \cite{b4} huấn luyện đồng thời NTP và MTP bằng một mặt nạ attention kép.
+
+\textit{Giải mã song song.} Medusa \cite{b5} gắn thêm nhiều đầu dự đoán, MTP \cite{b6} huấn luyện đoán nhiều token, speculative decoding \cite{b7} kiểm tra bản nháp bằng mô hình lớn. Các token trong một khối được đoán độc lập có điều kiện nên dễ sinh tổ hợp không nhất quán. Hydra \cite{b8} dùng các đầu nháp phụ thuộc tuần tự; Mask-Predict \cite{b9} đoán lại các token kém tự tin. Đây là điểm xuất phát của C3 và C3b.
+
+\textit{Chưng cất và tinh chỉnh.} Chưng cất mức chuỗi \cite{b10} cho mô hình trò học từ đầu ra của mô hình thầy; Medusa-2 \cite{b5} và CLLM \cite{b11} huấn luyện trên đầu ra do chính mô hình sinh. Gần nhất với đồ án, \cite{mtpsd} tự chưng cất mô hình AR thành mô hình MTP bằng mặt nạ khối với đích do chính mô hình sinh, và \cite{gatedlora} dùng LoRA có cổng chỉ bật ở vị trí MTP để giữ nguyên hành vi NTP; cả hai chỉ làm trên văn bản. Ở đồ án, thầy và trò là cùng một mạng, chỉ khác cách giải mã, và đích là khối tọa độ. LoRA \cite{b12} cho phép tinh chỉnh mô hình 3B trong 24 GB nhưng có nguy cơ quên kiến thức cũ \cite{b13}. GroundAnything \cite{b14} chuyển một VLM định vị sang giải mã khuếch tán theo khối qua nhiều giai đoạn huấn luyện, nhưng trên SROIE vẫn thua xa bản tự hồi quy của chính nó (F1@mIoU 43.6 so với 71.2).
+
+% ---------------- Fig. 2: 3D architecture ----------------
+\begin{figure*}[t]
+\centering
+\resizebox{0.9\textwidth}{!}{\input{figs/fig_arch.tex}}
+\caption{\textbf{Kiến trúc LocateAnything-3B \cite{b4} và ba chế độ giải mã} (nhóm vẽ lại theo mô tả của bài báo). Ảnh được mã hóa bởi MoonViT \cite{kimi}, chiếu qua projector rồi vào bộ giải mã Qwen2.5 \cite{qwen25}. Slow sinh từng token; fast sinh cả box trong một lượt forward; hybrid giải mã lại bằng NTP (cam) từ tọa độ lưỡng lự (đỏ). Ổ khóa: đóng băng; cam nét đứt: LoRA (chỉ khi huấn luyện C2, C3b). [ và ] là \texttt{<box>} và \texttt{</box>}; ảnh hóa đơn từ SROIE \cite{b16}.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Mô hình gốc và môi trường}
+\subsection{Kiến trúc và ba chế độ giải mã}
+Hình~\ref{fig:arch} mô tả kiến trúc (MoonViT \cite{kimi}, Qwen2.5 \cite{qwen25}). Đầu ra là chuỗi \texttt{<ref>}nhãn\texttt{</ref><box>}…\texttt{</box>}, nhiều nhãn nối bằng \texttt{</c>}; tọa độ chuẩn hóa về $[0,1000]$, mỗi giá trị là một token (một bin). Fast đưa vào cửa sổ $[t, M, M, M, M, M]$ với $M$ là token mặt nạ và đọc ra 6 token trong một lượt; attention trong cửa sổ là hai chiều nhưng token mặt nạ không mang thông tin, nên bốn tọa độ thực chất được đoán độc lập. Theo mã nguồn công bố của \cite{b4} (bài báo ghi ngưỡng 0.7, top-5 và 80 bin), hybrid giải mã lại bằng NTP khi khối sai cú pháp hoặc khi tọa độ thứ $j$ của khối $k$ lưỡng lự:
+\begin{equation}
+f_{k,j} = \mathbb{1}\left[\, p_{k,j} < 0.9 \;\wedge\; n_{k,j} > 1 \;\wedge\; \Delta_{k,j} > 60 \,\right],
+\end{equation}
+trong đó $p_{k,j}$ là xác suất (sau repetition penalty, nhiệt độ và top-$p$) của ứng viên tọa độ cao nhất, $n_{k,j}$ là số token tọa độ trong 4 ứng viên có xác suất cao nhất và $\Delta_{k,j}$ là độ trải (theo bin) của chúng; NTP sinh tiếp từ tọa độ lưỡng lự đầu tiên. Khi huấn luyện, mô hình gốc tối ưu đồng thời NTP và MTP trong một lượt forward với mặt nạ kép (Hình~\ref{fig:train}): phần NTP có mặt nạ nhân quả, mỗi cửa sổ MTP chỉ thấy tiền tố đứng trước khối của nó.
+
+\subsection{Tái hiện trên GPU Turing dùng chung}
+Máy thực nghiệm có một Quadro RTX 6000 24 GB (Turing, sm\_75), dùng chung với container khác thường chiếm 17 đến 23 GB. Mã gốc dùng bfloat16, FlashAttention-2 \cite{b15} (cần Ampere trở lên) và MagiAttention \cite{magi} (cần Hopper trở lên). Đồ án chạy fp16 với SDPA của PyTorch \cite{pytorch} (monkeypatch): SDPA theo từng ảnh thay mặt nạ dày $[1,N,N]$ của ViT (vốn buộc SDPA dùng nhánh math fp32 và tràn bộ nhớ), chỉ tính 6 hàng logit cuối khi giải mã, và mặt nạ kép NTP+MTP viết lại bằng SDPA để huấn luyện, có kiểm thử tương đương với mã gốc. So với fp32, 99.4 đến 99.7\% cặp box có IoU $\ge 0.95$; đỉnh VRAM khi suy luận 7 đến 8 GB.
+
+\section{Dữ liệu và giao thức đánh giá}
+Dữ liệu đánh giá lấy từ gói Rex-Omni-EvalData \cite{b3}: SROIE \cite{b16} (hóa đơn, trung bình $\approx$53 box/ảnh), HierText \cite{b17} (chữ trong cảnh, $\approx$44), DocLayNet \cite{b18} (bố cục tài liệu, $\approx$16), Dense200 \cite{b3} (cảnh dày đặc, $\approx$92) và COCO val2017 \cite{b19} (ảnh tự nhiên, $\approx$7), đo bằng F1@mIoU; thêm 400 câu RefCOCOg \cite{b20}, đo Acc@0.5, để kiểm tra hiện tượng quên. Tập con \textit{bal} gồm 50 ảnh mỗi bộ, lấy mẫu phân tầng theo số box và băm cố định; tập này thay cho tập \textit{dev} (50 ảnh đầu của tập con dev đã sắp theo số box, dùng ở giai đoạn đầu), vốn chỉ giữ ảnh COCO có 1 đến 2 đối tượng; phân tích lỗi ở Mục~\ref{sec:err} được làm trên tập dev. Ảnh huấn luyện lấy từ tập train chính thức của SROIE, HierText, DocLayNet và COCO; mọi ảnh trùng tập đánh giá bị loại theo tên tệp, băm nội dung và so khớp điểm ảnh.
+
+Chỉ xét box dự đoán có nhãn (tên lớp hoặc nội dung chữ, đã chuẩn hóa) xuất hiện trong nhãn thật của ảnh; box $b$ khớp nhãn thật $g$ khi IoU $\ge t$, ghép tham lam theo thứ tự nhãn thật, mỗi nhãn lấy box chưa dùng có IoU cao nhất. Với bốn tập đầu, precision và recall tính theo từng ảnh rồi lấy trung bình, F1@$t$ tính từ hai giá trị trung bình đó; COCO dùng bộ đánh giá kiểu COCO của \cite{b3}, gộp theo lớp trên toàn tập. Chỉ số chính là F1@mIoU:
+\begin{equation}
+\mathrm{IoU}(b,g)=\frac{|b\cap g|}{|b\cup g|},\quad
+\mathrm{F1@mIoU}=\frac{1}{10}\!\!\sum_{t\in\{0.50,\dots,0.95\}}\!\!\mathrm{F1@}t .
+\end{equation}
+Mỗi cấu hình chạy 3 seed lấy mẫu như bài báo \cite{b4} (nhiệt độ 0.7, top-$p$ \cite{topp} 0.9, repetition penalty \cite{reppen} 1.1; tối đa 8192 token theo mã nguồn) và một lần greedy. Mọi so sánh đều ghép cặp (cùng ảnh, seed, máy, chỉ khác trọng số); yêu cầu bắt buộc là không giảm điểm trên COCO và RefCOCOg. Bài báo đo trên H100 và toàn bộ tập nên chỉ so xu hướng.
+
+\section{Phương pháp}
+\subsection{Phân tích lỗi (C5)}
+Mỗi box dự đoán được gán một loại theo thứ tự ưu tiên: \textit{đúng} (IoU $\ge 0.5$ với nhãn chưa ghép), \textit{trùng} (khớp nhãn đã ghép), \textit{ghép lai} (cặp $x$ khớp một đối tượng, cặp $y$ khớp đối tượng khác), \textit{lệch vị trí} (IoU tốt nhất từ 0.1 đến 0.5) hoặc \textit{nền} (IoU $< 0.1$); nhãn không được khớp là \textit{bỏ sót}. Phần khoảng cách do một loại lỗi gây ra được ước lượng bằng cách thay tỉ lệ lỗi đó của fast bằng tỉ lệ của slow rồi tính lại F1@0.5 (ở phân tích này ghép một-một theo IoU, không xét nội dung chữ). Ngoài ra, trên 16\,165 khối box held-out, đồ án so độ chính xác tọa độ của luồng MTP với luồng NTP trong cùng một lượt forward teacher-forced; cột $x_1$ là phép so sánh công bằng vì cả hai luồng đều không có tiền tố tọa độ.
+
+% ---------------- Fig. 3: two-stage training pipeline ----------------
+\begin{figure*}[t]
+\centering
+\resizebox{0.9\textwidth}{!}{\input{figs/fig_train.tex}}
+\caption{\textbf{Hai đóng góp huấn luyện.} \textit{Giai đoạn 1 (C2)}: slow của mô hình gốc sinh nhãn giả trên ảnh train, rồi luồng MTP của cùng mạng được huấn luyện LoRA với mặt nạ kép. \textit{Giai đoạn 2 (C3b)}: một lượt forward bổ sung đưa bản nháp MTP vào lại đúng vị trí khối để đoán lại bốn tọa độ; LoRA chỉ bật ở lượt này. Ảnh từ SROIE \cite{b16}, HierText \cite{b17}, DocLayNet \cite{b18}, COCO \cite{b19} và Dense200 \cite{b3} (ảnh ở giai đoạn 2 chỉ để minh họa); chuỗi token chỉ minh họa định dạng.}
+\label{fig:train}
+\end{figure*}
+
+\subsection{Tự chưng cất AR→song song (C2)}
+Slow của chính mô hình tốt hơn fast nhiều trên OCR, nên tương tự \cite{mtpsd}, câu trả lời slow greedy được dùng làm nhãn giả $\hat y$ để dạy luồng MTP (Hình~\ref{fig:train}, trên). Cách này không cần nhãn người và giữ đúng quy ước đầu ra của mô hình. Nhãn giả được sinh cho 800 ảnh train (795 hợp lệ, 7.9 giờ GPU); trên 712 ảnh đầu, chúng đạt F1@mIoU 69.7 / 50.6 / 80.3 trên SROIE / HierText / DocLayNet. Hàm mất mát là tổng cross-entropy của hai luồng; luồng MTP đoán mọi token của khối $k$ (nhãn, box hoặc kết thúc) chỉ từ các khối trước nó, đúng như lúc giải mã fast:
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{ntp}}+\mathcal{L}_{\mathrm{mtp}},\;\;
+\mathcal{L}_{\mathrm{mtp}}=-\frac{1}{|\mathcal{T}|}\sum_{(k,j)\in\mathcal{T}}\log p_\theta\big(\hat{y}_{k,j}\mid \hat{y}_{<k}, I, q\big),
+\end{equation}
+với $\mathcal{T}$ là tập token đích của tối đa 64 khối lấy ngẫu nhiên mỗi ảnh; $\mathcal{L}_{\mathrm{ntp}}$ là CE trung bình trên các token đích của luồng NTP.
+LoRA \cite{b12} ($r=16$, $\alpha=32$, dropout 0.05, trên q, k, v, o, gate, up, down) được huấn luyện với AdamW \cite{adamw} (weight decay 0), lr $10^{-4}$ cosine \cite{sgdr}, warmup 5\%, tích lũy 16, fp16, $\le 8192$ token (đỉnh 10.9 GB, 0.8 đến 2.5 giờ/epoch); trọng số gốc đóng băng. Pool v1 gồm SROIE/HierText/DocLayNet 266/267/267 ảnh nhãn giả và 200 ảnh COCO nhãn thật để chống quên; v1 chạy tối đa 8 epoch, dừng sớm. Nhánh đối chứng dùng nhãn của bộ dữ liệu trên đúng các ảnh đó, cùng lịch và seed, nên hiệu ứng của tự chưng cất là hiệu giữa hai nhánh.
+
+\textit{Phiên bản v2.} Từ chẩn đoán ở Mục~\ref{sec:c2v1}, v2 thay đổi ba điểm: (D1) dùng nhãn giả cho cả COCO và tăng COCO lên khoảng 35\% pool (217/217/218/348 ảnh), để luồng MTP học nhiều câu trả lời ngắn, có kết thúc và theo đúng thứ tự box của chính mô hình; (D2) chỉ huấn luyện 2 epoch vì v1 luôn tốt nhất ở các epoch đầu; (D3) chọn checkpoint bằng ảnh COCO held-out (greedy, cả fast và hybrid): loại epoch có số lượt lặp nhiều hơn mô hình gốc hoặc F1 COCO (fast hay hybrid) thấp hơn gốc quá 1 điểm; nếu không epoch nào đạt, seed đó không được đánh giá.
+
+\subsection{Head tọa độ phụ thuộc (C3) và tinh chỉnh khối box (C3b)}
+C3 thêm một head nhỏ đoán tuần tự $x_1\!\to\! y_1\!\to\! x_2\!\to\! y_2$, mỗi tọa độ thấy các tọa độ đã đoán trước nó, kèm hồi quy phần lệch dưới mức bin, huấn luyện trên trạng thái ẩn của mô hình đóng băng (124\,040 khối từ 5022 ảnh); bản v2 thêm cross-attention tới token ảnh và scheduled sampling \cite{ss}. Khi C3 thất bại (Mục~\ref{sec:c3}), C3b đưa sự phụ thuộc vào mạng chính theo kiểu Mask-Predict \cite{b9} với đơn vị là một box (Hình~\ref{fig:train}, dưới): sau khi fast sinh bản nháp, một lượt forward bổ sung đưa $[t, \texttt{<box>}, x_1', y_1', x_2', y_2']$ vào đúng các vị trí của khối với attention hai chiều. Như \cite{gatedlora}, LoRA của C3b có cổng:
+\begin{equation}
+W(g)=W_0+g\,\frac{\alpha}{r}\,BA,\qquad g\in\{0,1\},
+\end{equation}
+với $g=1$ chỉ ở lượt tinh chỉnh, nên bản nháp, luồng tự hồi quy, khối chữ và KV cache giống mô hình gốc từng bit: slow và phần tự hồi quy của hybrid không thể bị giảm điểm. Bản nháp để huấn luyện trộn bốn kiểu: bản nháp MTP thật (self), chép 1 đến 2 tọa độ từ box lân cận để mô phỏng box ghép lai (jump), tọa độ đúng (clean) và lệch ngẫu nhiên 1 đến 8 bin (jitter); đích là nhãn giả của pool C2 v2.
+
+\section{Kết quả}
+\subsection{Tái hiện mô hình gốc}
+Bảng~\ref{tab:base} xác nhận xu hướng của bài báo: bốn tập đầu lệch số của bài báo không quá 4 điểm; trên SROIE và HierText, fast và hybrid gần bằng nhau và thua slow 28 và 17 điểm, còn trên DocLayNet và Dense200 hybrid gần slow. COCO cao hơn bài báo vì tập con 50 ảnh thiên về ảnh ít đối tượng (prompt giống quy trình của \cite{b3}), nên không so được với toàn tập. Hybrid chỉ giải mã lại 5 đến 6\% khối trên OCR so với 18 đến 27\% ở các tập khác: hybrid không kiểm tra lại khối chữ, và tọa độ của MTP trên chữ hiếm khi lưỡng lự theo điều kiện (1). Fast nhanh hơn slow 2.2 đến 4.3 lần (Hình~\ref{fig:charts}a).
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}l|ccc|c|rr@{}}
+\toprule
+\multirow{2}{*}{Tập} & \multicolumn{3}{c|}{Của nhóm (RTX 6000)} & Bài báo \cite{b4} & \multirow{2}{*}{FB} & \multirow{2}{*}{Tốc độ} \\
+ & fast & hybrid & slow & f / h / s & & \\
+\midrule
+SROIE & \snd{38.1} & \thd{38.0} & \fst{66.2} & 38.8 / 39.3 / 64.4 & 6\% & 3.6× \\
+HierText & \thd{29.5} & \snd{29.7} & \fst{46.6} & 28.8 / 29.1 / 43.2 & 5\% & 2.8× \\
+DocLayNet & \thd{67.1} & \snd{77.5} & \fst{79.5} & 67.2 / 77.7 / 80.4 & 25\% & 3.2× \\
+Dense200 & \thd{47.9} & \snd{62.2} & \fst{65.4} & 46.8 / 61.3 / 61.5 & 27\% & 4.3× \\
+COCO & \fst{77.7} & \thd{77.2} & \snd{77.4} & 52.2 / 54.7 / 55.1 & 18\% & 2.2× \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Mô hình gốc trên tập bal (F1@mIoU ×100).} Fast và hybrid lấy trung bình 3 seed, slow giải mã greedy. FB: tỉ lệ khối hybrid giải mã lại; tốc độ: fast so với slow trong cùng lần chạy; với HierText, Dense200 và phần lớn SROIE, số đo lấy từ lượt chạy có offload một phần nên chỉ để tham khảo. Tô màu theo thứ hạng trong mỗi hàng: \colorbox{first}{\textbf{nhất}}, \colorbox{second}{nhì}, \colorbox{third}{ba}.}
+\label{tab:base}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\columnwidth]{figs/chart_tradeoff.pdf}\hfill
+\includegraphics[width=0.49\columnwidth]{figs/chart_ntp_mtp.pdf}\\[-1mm]
+{\footnotesize\hspace{12mm}(a)\hspace{38mm}(b)}
+\caption{\textbf{Mô hình gốc.} (a) Đánh đổi giữa tốc độ và chất lượng: mỗi đường nối slow (tròn), hybrid (vuông) và fast (tam giác) của một tập. (b) Tỉ lệ tọa độ lệch $\le 1$ bin (gộp bốn tọa độ) của MTP, MTP chấm lại trong $\pm 8$ bin và NTP trên 16\,165 khối held-out; NTP thấy tiền tố tọa độ thật nên là cận trên.}
+\label{fig:charts}
+\end{figure}
+
+\subsection{Phân tích lỗi (RQ1)}\label{sec:err}
+Box ghép lai, giả thuyết ban đầu của đồ án (gần với “spatial ambiguity” trong \cite{b4}), chỉ chiếm 1.7 đến 3.2\% dự đoán của fast trên bốn tập chữ và cảnh dày đặc và giải thích tối đa 0.7 điểm (Bảng~\ref{tab:err}, Hình~\ref{fig:errors}). Phần lớn khoảng cách đến từ box trên nền, box lặp lại cùng dòng chữ với tọa độ trôi dần (box có IoU $\ge 0.8$ với một box khác chiếm 20.5\% dự đoán fast trên HierText, 36\% trên Dense200), và từ đối tượng bị bỏ sót. Ở chế độ greedy, fast trên HierText sinh số box bằng 1.74 lần số nhãn, 52\% trong đó là box trên nền. Fast còn đọc sai chữ: F1@0.5 có xét nội dung chữ của fast/slow là 56.9/90.4 trên SROIE và 36.5/63.6 trên HierText.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}l|c|cccc@{}}
+\toprule
+Tập & Chênh lệch & Nền & Bỏ sót & Lệch vị trí & Ghép lai \\
+\midrule
+SROIE & 17.9 & 4.2 & \fst{9.4} & 2.8 & 0.7 \\
+HierText & 17.7 & \fst{11.2} & 4.9 & 0.8 & 0.2 \\
+DocLayNet & 8.6 & −0.1 & \fst{7.8} & 0.4 & 0.3 \\
+Dense200 & 36.4 & 8.7 & \fst{22.9} & 1.4 & 0.1 \\
+COCO & 2.1 & \fst{3.1} & 0.0 & −0.2 & 0.0 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Tách chênh lệch F1@0.5 giữa slow và fast theo loại lỗi.} Mỗi ô là số điểm fast lấy lại được nếu tỉ lệ lỗi loại đó bằng slow (không cộng dồn; tập dev, 3 seed). \colorbox{first}{\textbf{Tô màu}}: loại lỗi đóng góp nhiều nhất.}
+\label{tab:err}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/chart_errors.pdf}
+\caption{\textbf{Thành phần box dự đoán theo loại lỗi} (tập dev, 3 seed). Box trên nền (cam) của fast lớn hơn hẳn slow trên HierText, Dense200 và SROIE; box ghép lai (vàng) nhỏ ở mọi tập.}
+\label{fig:errors}
+\end{figure}
+
+Ở mức tọa độ, MTP và NTP chính xác như nhau ở $x_1$ (56.8\% lệch $\le 1$ bin), nơi cả hai không có tiền tố; NTP chỉ hơn ở $y_1$, $x_2$, $y_2$ (mIoU 68.9 so với 64.1). Sai số trung bình của MTP là 47.5 bin so với 20.2 của NTP: lỗi của MTP là bước nhảy xa sang tọa độ của đối tượng khác. Theo từng tập (Hình~\ref{fig:charts}b), chấm lại bản nháp trong $\pm 8$ bin bằng NTP chỉ tăng tỉ lệ $\le 1$ bin từ 58.8 lên 60.4\%, nên đồ án ưu tiên dạy MTP sinh đúng chuỗi (C2) và đưa sự phụ thuộc vào mạng chính (C3b).
+
+\subsection{Tự chưng cất C2 v1 và chẩn đoán quên}\label{sec:c2v1}
+Với nhãn giả, fast của v1 tăng trên SROIE (+3.5), HierText (+1.4) và DocLayNet (+6.3), chủ yếu nhờ biết dừng: số box thừa của fast greedy giảm từ hơn 2700 xuống hơn 200 trên SROIE và từ hơn 2200 xuống khoảng 340 trên HierText. Tuy nhiên fast giảm 6.9 điểm trên COCO và 4.1 điểm trên Dense200. Nhánh nhãn thật tăng mạnh trên SROIE (fast 61.5, +23.4) vì nhãn SROIE có cùng quy ước dòng với tập đánh giá, nhưng sụp trên HierText (18.0) và Dense200 (16.5): mô hình học kiểu gán nhãn của từng bộ, còn nhãn giả giữ đúng quy ước đầu ra của chính mô hình. Nhánh này cũng giảm 5.1 điểm trên COCO, nên sự quên đến từ hỗn hợp dữ liệu thiên về OCR chứ không riêng do nhãn giả.
+
+Phân tích dự đoán của v1 cho thấy hai lỗi tách biệt. (1) \textit{Vòng lặp}: 21/200 lượt fast trên COCO \cite{b19} không kết thúc, mỗi lượt lặp khoảng 1365 box với $y$ trôi dần. (2) \textit{Trôi phân phối}: bỏ các ảnh lặp, fast vẫn giảm 4.7 điểm trên COCO, vì 80\% đích huấn luyện là OCR và tài liệu, phần lớn rất dài (trung vị 667 token trên SROIE, 374 trên HierText), khiến MTP học tiên nghiệm “sau một box luôn còn box nữa”, còn bộ chọn checkpoint chỉ thấy 10 ảnh COCO và không đo tỉ lệ lặp.
+
+\subsection{Tự chưng cất C2 v2 (RQ2)}
+So với mô hình gốc, v2 tăng fast trên HierText (+2.6), DocLayNet (+4.6), Dense200 (+5.7) và SROIE (+0.9; greedy 35.2 → 39.5) (Bảng~\ref{tab:c2v2}, Hình~\ref{fig:c2}). Hybrid tăng trên SROIE (+1.5), HierText (+2.3), DocLayNet (+2.7) và COCO (+0.8). Sự sụt giảm của v1 trên COCO biến mất: fast greedy 77.5 so với 77.3 của gốc (v1: 64.8), hybrid và slow cao hơn gốc. Khoảng cách giữa slow và fast thu hẹp trên bốn tập trong khi slow gần như giữ nguyên. Số lượt sinh chạm giới hạn 8192 token trên 2250 lượt giảm từ 37 (gốc) xuống 25 (v1: 90). Đổi lại, v2 tăng SROIE ít hơn v1 và hybrid trên Dense200 giảm 1.8 điểm khi lấy mẫu (greedy lại tăng 2.2). Hình~\ref{fig:qual} cho thấy trên một ảnh Dense200 thật, fast C2 v2 tìm được 53 box (F1@0.5 = 97) trong khi fast gốc chỉ có 5 box.
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{10.5pt}
+\begin{tabular}{@{}l|ccc|cc|cc|cc@{}}
+\toprule
+\multirow{2}{*}{Tập} & \multicolumn{3}{c|}{fast} & \multicolumn{2}{c|}{hybrid} & \multicolumn{2}{c|}{slow} & \multicolumn{2}{c}{Khoảng cách} \\
+ & gốc & C2 v1 & \textbf{C2 v2} & gốc & \textbf{C2 v2} & gốc & \textbf{C2 v2} & gốc & \textbf{C2 v2} \\
+\midrule
+SROIE & \thd{38.1} & \fst{41.6} & \snd{39.0}\,\up{0.9} & 38.0 & \fst{39.4}\,\up{1.5} & 66.2 & \fst{66.3} & 28.2 & \fst{27.3} \\
+HierText & \thd{29.5} & \snd{30.9} & \fst{32.1}\,\up{2.6} & 29.7 & \fst{32.0}\,\up{2.3} & 46.6 & \fst{47.5} & 17.1 & \fst{15.4} \\
+DocLayNet & \thd{67.1} & \fst{73.3} & \snd{71.6}\,\up{4.6} & 77.5 & \fst{80.2}\,\up{2.7} & 79.5 & \fst{79.9} & 12.4 & \fst{8.3} \\
+Dense200 & \snd{47.9} & \thd{43.8} & \fst{53.6}\,\up{5.7} & \fst{62.2} & 60.3\,\dn{1.8} & \fst{65.4} & 64.6 & 17.5 & \fst{11.0} \\
+COCO & \fst{77.7} & \thd{70.8} & \snd{76.7}\,\dn{1.0} & 77.2 & \fst{78.1}\,\up{0.8} & 77.4 & \fst{78.1} & \fst{−0.3} & 1.4 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{C2 so với mô hình gốc trên tập bal (seed huấn luyện 0, F1@mIoU ×100).} Fast và hybrid lấy trung bình 3 seed giải mã, slow giải mã greedy; trong ngoặc là mức thay đổi của C2 v2 so với gốc. Khoảng cách là slow trừ fast, càng nhỏ càng tốt; hiệu số tính từ số chưa làm tròn. Fast C2 v2 trên COCO: $76.7\pm1.0$. Tô màu theo thứ hạng trong mỗi hàng: \colorbox{first}{\textbf{nhất}}, \colorbox{second}{nhì}, \colorbox{third}{ba}.}
+\label{tab:c2v2}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/chart_c2.pdf}
+\caption{\textbf{F1@mIoU chế độ fast trước và sau tự chưng cất.} Mũi tên đi từ fast gốc (tròn rỗng) đến fast C2 v2 (đề xuất); tam giác: C2 v1; vạch đỏ: slow gốc (greedy), dải xám là khoảng cách còn lại; cột $\Delta$: mức thay đổi của C2 v2 so với gốc.}
+\label{fig:c2}
+\end{figure}
+
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0,anchor=north west] (q) at (0,0) {\includegraphics[width=0.92\textwidth]{figs/real/qual_dense.png}};
+  \foreach \x/\t in {0.131/{Nhãn thật (54 box)},0.377/{fast gốc: 5 box, F1@0.5 = 10},0.623/{fast C2 v2: 53 box, F1@0.5 = 97},0.869/{slow gốc: 2 box, F1@0.5 = 4}}
+    \node[font=\footnotesize,anchor=south] at (\x*0.92\textwidth,0.05) {\t};
+\end{tikzpicture}
+\caption{\textbf{Kết quả định tính trên một ảnh Dense200 \cite{b3}} (giải mã greedy, F1@0.5 chỉ xét box; ảnh được chọn, không phải ảnh điển hình). Fast gốc và slow gốc đều sinh box bao trùm cả cụm; fast C2 v2 tách được từng viên thuốc.}
+\label{fig:qual}
+\end{figure*}
+
+Trên RefCOCOg (400 câu, Acc@0.5 / mIoU), fast, mục tiêu của C2, giữ nguyên 89.25 (mIoU 76.4 → 76.8); hybrid giảm từ 91.17 xuống 90.42 và slow từ 90.50 xuống 90.25, tức 3 và 1 câu. Điểm yếu của v2 là độ ổn định giữa các seed huấn luyện. Seed 0 được chọn trên 100 ảnh COCO held-out và qua bộ chọn (fast 66.1 so với 65.9 của gốc, hybrid 69.4 so với 68.3, không lặp); seed 1 và 2 được chọn trên 30 ảnh và cả hai epoch đều bị loại (F1 fast hoặc hybrid thấp hơn gốc quá 1 điểm, hoặc có ảnh hybrid bị lặp). Trên cùng 30 ảnh đó, seed 0 cũng không đạt (fast thấp hơn gốc 1.0 đến 1.2 điểm). Vì vậy kết quả v2 là của một seed huấn luyện, và việc seed này qua bộ chọn phụ thuộc vào cỡ tập held-out.
+
+\subsection{Head C3 và tinh chỉnh C3b (RQ3)}\label{sec:c3}
+Trên 16\,165 khối held-out, head C3 chỉ nâng mIoU từ 64.6 (MTP gốc, cùng ràng buộc $x_2\ge x_1$, $y_2\ge y_1$ như head) lên 65.2 (v1) và 64.9 (v2); hit@0.95 (tỉ lệ khối có IoU $\ge 0.95$) giảm từ 13.4 xuống 13.0 và 13.1, và mIoU trên COCO giảm 1.0 đến 1.2 điểm. Head giúp các khối lệch xa (mIoU 11.9 → 17.4) nhưng làm hỏng các khối gần đúng, chiếm 44\% số khối: một head nhỏ trên đặc trưng đóng băng không tái tạo được thông tin mà mạng chính có khi thấy tiền tố tọa độ, nên sự phụ thuộc phải nằm trong mạng chính.
+
+C3b được huấn luyện 3 epoch trên pool của C2 v2 (3.9 giờ, đỉnh 11.3 GB); loss ở bước 0 bằng loss của mô hình gốc, đúng thiết kế cổng. Trên batch huấn luyện, lượt tinh chỉnh sửa đúng 59\% tọa độ bị làm hỏng kiểu box lân cận, 54\% kiểu lệch ngẫu nhiên và giữ nguyên 97\% bản nháp đúng; nhưng trên khối held-out (epoch 2) các tỉ lệ này chỉ còn 32\%, 31\% và 62\%, tức lượt tinh chỉnh còn thay đổi 38\% tọa độ vốn đúng; trên bản nháp MTP thật, nó giữ 97\% nhưng chỉ sửa khoảng 1\%. F1@mIoU fast greedy trên 40 ảnh held-out tăng đều qua ba epoch (61.49 → 61.70 → 61.86; F1@0.95 33.90 → 34.55), adapter được lưu ở epoch 2; chưa có đánh giá ghép cặp trên tập bal.
+
+\section{Thảo luận và kết luận}
+\textit{Trả lời câu hỏi nghiên cứu.} \textbf{RQ1}: giải mã song song thua ở bố cục thẳng hàng vì MTP sinh sai tập box (lặp, nền, bỏ sót) và đọc sai chữ, mà hybrid không kiểm tra lại khối chữ và hiếm khi kích hoạt trên tọa độ chữ; box ghép lai và lệch vài bin không phải nguyên nhân chính. \textbf{RQ2}: tự chưng cất không cần nhãn thu hẹp khoảng cách trên bốn tập; fast giữ nguyên RefCOCOg (hybrid và slow giảm 3 và 1 câu trên 400) và COCO khi greedy (77.5 so với 77.3; lấy mẫu giảm 1.0, trong phạm vi một độ lệch chuẩn); ở v1, nhãn giả tốt hơn nhãn của bộ dữ liệu trên HierText, DocLayNet và Dense200, kém trên SROIE và COCO; nhưng mức tăng trên SROIE nhỏ và chỉ một trong ba seed qua bộ chọn checkpoint (trên 100 ảnh held-out). \textbf{RQ3}: sự phụ thuộc giữa các tọa độ không học được trong head trên đặc trưng đóng băng; C3b đặt nó vào mạng chính và huấn luyện ổn định, nhưng trên khối held-out mới sửa khoảng một phần ba tọa độ bị hỏng và còn thay đổi 38\% tọa độ đúng, nên chưa đủ bằng chứng.
+
+\textit{Hạn chế.} Mỗi kết quả huấn luyện có một seed được đánh giá đầy đủ trên 50 ảnh mỗi bộ, nên chênh lệch cỡ độ lệch chuẩn giữa các seed giải mã (đến khoảng 1 điểm) chưa đủ tin cậy; một lần đánh giá đầy đủ (2250 lượt sinh) mất khoảng 7 giờ trên GPU dùng chung và số đo tốc độ chỉ có ý nghĩa tương đối. Box-GRPO chưa được bắt đầu.
+
+\textit{Kết luận.} Tự chưng cất từ chính chế độ slow cải thiện fast trên văn bản, tài liệu và cảnh dày đặc mà không cần nhãn người. Hướng tiếp theo: đánh giá ghép cặp C3b và kết hợp với C2 v2; ổn định C2 v2 qua nhiều seed bằng ràng buộc KL tới mô hình gốc trên ảnh tự nhiên; và Box-GRPO \cite{b21} với phần thưởng IoU sau khi ghép Hungarian \cite{kuhn} theo từng khối. Nhóm cảm ơn Trường Đại học Văn Lang đã cung cấp hạ tầng tính toán FITLAB.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{b1} T. Chen, S. Saxena, L. Li, D. J. Fleet, and G. Hinton, “Pix2seq: A language modeling framework for object detection,” in \textit{Proc. ICLR}, 2022.
+\bibitem{b2} S. Bai, K. Chen, X. Liu \textit{et al.}, “Qwen2.5-VL technical report,” arXiv:2502.13923, 2025.
+\bibitem{b3} Q. Jiang, J. Huo, X. Chen \textit{et al.}, “Detect anything via next point prediction,” arXiv:2510.12798, 2025.
+\bibitem{b4} S. Wang, S. Liu, Y. Kuang \textit{et al.}, “LocateAnything: Fast and high-quality vision-language grounding with parallel box decoding,” arXiv:2605.27365, 2026.
+\bibitem{b5} T. Cai, Y. Li, Z. Geng \textit{et al.}, “Medusa: Simple LLM inference acceleration framework with multiple decoding heads,” in \textit{Proc. ICML}, 2024.
+\bibitem{b6} F. Gloeckle, B. Y. Idrissi, B. Rozière, D. Lopez-Paz, and G. Synnaeve, “Better \& faster large language models via multi-token prediction,” in \textit{Proc. ICML}, 2024.
+\bibitem{b16} Z. Huang, K. Chen, J. He \textit{et al.}, “ICDAR2019 competition on scanned receipt OCR and information extraction,” in \textit{Proc. ICDAR}, 2019.
+\bibitem{b7} Y. Leviathan, M. Kalman, and Y. Matias, “Fast inference from transformers via speculative decoding,” in \textit{Proc. ICML}, 2023.
+\bibitem{b8} Z. Ankner, R. Parthasarathy, A. Nrusimha, C. Rinard, J. Ragan-Kelley, and W. Brandon, “Hydra: Sequentially-dependent draft heads for Medusa decoding,” arXiv:2402.05109, 2024.
+\bibitem{b9} M. Ghazvininejad, O. Levy, Y. Liu, and L. Zettlemoyer, “Mask-Predict: Parallel decoding of conditional masked language models,” in \textit{Proc. EMNLP-IJCNLP}, 2019.
+\bibitem{b10} Y. Kim and A. M. Rush, “Sequence-level knowledge distillation,” in \textit{Proc. EMNLP}, 2016.
+\bibitem{b11} S. Kou, L. Hu, Z. He, Z. Deng, and H. Zhang, “CLLMs: Consistency large language models,” in \textit{Proc. ICML}, 2024.
+\bibitem{mtpsd} J. Kirchenbauer, A. Hans, B. Bartoldson, M. Goldblum, A. Panda, and T. Goldstein, “Multi-token prediction via self-distillation,” arXiv:2602.06019, 2026.
+\bibitem{gatedlora} M. Samragh, A. Kundu, D. Harrison \textit{et al.}, “Your LLM knows the future: Uncovering its multi-token prediction potential,” arXiv:2507.11851, 2025.
+\bibitem{b12} E. J. Hu, Y. Shen, P. Wallis \textit{et al.}, “LoRA: Low-rank adaptation of large language models,” in \textit{Proc. ICLR}, 2022.
+\bibitem{b13} J. Kirkpatrick, R. Pascanu, N. Rabinowitz \textit{et al.}, “Overcoming catastrophic forgetting in neural networks,” \textit{PNAS}, vol. 114, no. 13, pp. 3521–3526, 2017.
+\bibitem{b14} Q. Yu, L. Fan, B. Ping \textit{et al.}, “GroundAnything: Reconciling parallel decoding with precise visual grounding at flash speed,” arXiv:2609.39600, 2026.
+\bibitem{kimi} Kimi Team, “Kimi-VL technical report,” arXiv:2504.07491, 2025.
+\bibitem{qwen25} A. Yang, B. Yang, B. Zhang \textit{et al.}, “Qwen2.5 technical report,” arXiv:2412.15115, 2024.
+\bibitem{b15} T. Dao, “FlashAttention-2: Faster attention with better parallelism and work partitioning,” in \textit{Proc. ICLR}, 2024.
+\bibitem{magi} Z. Tao and Y. Huang, “MagiAttention: A distributed attention towards linear scalability for ultra-long context, heterogeneous mask training,” GitHub, 2025. \url{https://github.com/SandAI-org/MagiAttention}
+\bibitem{pytorch} A. Paszke, S. Gross, F. Massa \textit{et al.}, “PyTorch: An imperative style, high-performance deep learning library,” in \textit{Proc. NeurIPS}, 2019.
+\bibitem{b17} S. Long, S. Qin, D. Panteleev, A. Bissacco, Y. Fujii, and M. Raptis, “Towards end-to-end unified scene text detection and layout analysis,” in \textit{Proc. CVPR}, 2022.
+\bibitem{b18} B. Pfitzmann, C. Auer, M. Dolfi, A. S. Nassar, and P. Staar, “DocLayNet: A large human-annotated dataset for document-layout segmentation,” in \textit{Proc. KDD}, 2022.
+\bibitem{b19} T.-Y. Lin, M. Maire, S. Belongie \textit{et al.}, “Microsoft COCO: Common objects in context,” in \textit{Proc. ECCV}, 2014.
+\bibitem{b20} J. Mao, J. Huang, A. Toshev, O. Camburu, A. Yuille, and K. Murphy, “Generation and comprehension of unambiguous object descriptions,” in \textit{Proc. CVPR}, 2016.
+\bibitem{topp} A. Holtzman, J. Buys, L. Du, M. Forbes, and Y. Choi, “The curious case of neural text degeneration,” in \textit{Proc. ICLR}, 2020.
+\bibitem{reppen} N. S. Keskar, B. McCann, L. R. Varshney, C. Xiong, and R. Socher, “CTRL: A conditional transformer language model for controllable generation,” arXiv:1909.05858, 2019.
+\bibitem{adamw} I. Loshchilov and F. Hutter, “Decoupled weight decay regularization,” in \textit{Proc. ICLR}, 2019.
+\bibitem{sgdr} I. Loshchilov and F. Hutter, “SGDR: Stochastic gradient descent with warm restarts,” in \textit{Proc. ICLR}, 2017.
+\bibitem{ss} S. Bengio, O. Vinyals, N. Jaitly, and N. Shazeer, “Scheduled sampling for sequence prediction with recurrent neural networks,” in \textit{Proc. NeurIPS}, 2015.
+\bibitem{b21} Z. Shao, P. Wang, Q. Zhu \textit{et al.}, “DeepSeekMath: Pushing the limits of mathematical reasoning in open language models,” arXiv:2402.03300, 2024.
+\bibitem{kuhn} H. W. Kuhn, “The Hungarian method for the assignment problem,” \textit{Naval Res. Logist. Q.}, vol. 2, no. 1–2, pp. 83–97, 1955.
+\end{thebibliography}
+
+\end{document}

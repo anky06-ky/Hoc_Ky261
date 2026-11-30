@@ -1,0 +1,12 @@
+# GPU env on Python 3.12 (Phong's choice 2026-10-17): torch 2.10.0+cu128 / torchvision 0.25.0
+# come from the user site (~/.local/lib/python3.12), appended to sys.path via .venv/.../zz_user_site_torch.pth.
+# numpy follows the user-site version (2.x); the model card's numpy==1.25.0 has no cp312 wheel.
+opencv-python-headless==4.11.0.86
+transformers==4.57.1
+Pillow==11.1.0
+decord==0.6.0
+lmdb==1.7.5
+pyarrow
+pyyaml
+pytest
+peft

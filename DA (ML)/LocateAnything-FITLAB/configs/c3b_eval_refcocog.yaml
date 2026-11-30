@@ -1,0 +1,49 @@
+# C3b no-regression check on RefCOCOg (same subset/runs as configs/refcocog_stock.yaml for fast and
+# hybrid; slow is stock by construction). Base model unchanged; the refine adapter is switched on
+# only in the refine pass (scripts/c3b_eval.py).
+#   P4_RUN_DIR=$PWD/runs/<host>/<c3b run> SEED=0 .venv312/bin/python scripts/c3b_eval.py \
+#     --config configs/c3b_eval_refcocog.yaml --run-dir runs/<host>/<ts>_c3b_eval_refcocog_s0
+job: c3b_eval_refcocog
+phase: P4
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [RefCOCOg]
+  subset: bal
+  limit: null
+  prompt_style: eval_code
+  short_side: {}
+generation:
+  modes: [fast, hybrid]
+  seeds: [0, 1, 2]
+  greedy: true
+  passes: 1
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+decoding:
+  variants:
+    - {name: c3b, modes: [fast, hybrid], loop: stock}
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 9.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null
+c3b:
+  refiners:
+    c3b: {adapter: "${P4_RUN_DIR}/train/seed${SEED}/best_adapter", n_iter: 1, when: always}

@@ -1,0 +1,103 @@
+% Fig. 3: the two trained contributions (C2 self-distillation, C3b gated refinement). \input by the report.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ======================= Stage 1: C2 =======================
+  \draw[stage] (0,4.6) rectangle (19.6,9.0);
+  \node[tab] at (0,9.0) {Giai đoạn 1 (C2): tự chưng cất từ slow sang luồng MTP, không cần nhãn người};
+  % real training images
+  \draw[grp] (0.2,4.75) rectangle (3.2,8.6);
+  \node[lbl] at (1.7,8.33) {Ảnh train chính thức};
+  \foreach \f/\x/\y/\t in {sroie/0.95/7.3/SROIE,hiertext/2.45/7.3/HierText,doclaynet/0.95/5.85/DocLayNet,coco/2.45/5.85/COCO} {
+     \node[inner sep=0,draw=black!30] at (\x,\y) {\includegraphics[height=1.2cm,width=1.3cm]{figs/real/\f.jpg}};
+     \node[font=\tiny,fill=white,inner sep=0.6pt] at (\x,\y-0.73) {\t};}
+  % teacher
+  \fill[aregblue,rounded corners=3pt] (3.65,5.05) rectangle (5.85,8.6);
+  \layerblk{3.85}{5.75}{0.38}{2.1}{ablue}{Layer}
+  \layerblk{4.4}{5.75}{0.38}{2.1}{ablue}{Layer}
+  \node at (5.12,6.8) {$\cdots$};
+  \layerblk{5.3}{5.75}{0.38}{2.1}{ablue}{Layer}
+  \node[font=\footnotesize\bfseries] at (4.75,5.35) {Thầy: slow};
+  \lock{(5.65,8.1)}
+  \draw[arr] (3.2,6.95) -- (3.6,6.95);
+  % pseudo labels (real image)
+  \node[inner sep=0,draw=black!35] (ps) at (7.05,6.95) {\includegraphics[height=2.7cm]{figs/real/sroie_pseudo.jpg}};
+  \node[font=\footnotesize\bfseries] at (7.05,5.15) {Nhãn giả $\hat y$};
+  \draw[arr] (5.8,6.95) -- (ps.west);
+  \node[pbox=agray,font=\tiny\ttfamily,align=left,anchor=west] (seq) at (8.2,6.95)
+     {<ref>text</ref>\\<box> $x_1$ $y_1$ $x_2$ $y_2$ </box>\\<box> $x_1$ $y_1$ $x_2$ $y_2$ </box>\\ ...};
+  \node[lbl] at (9.42,5.85) {795/800 ảnh OCR hợp lệ\\F1@mIoU: SROIE 69.7};
+  \draw[arr] (ps.east) -- (seq.west);
+  % dual mask
+  \begin{scope}[shift={(11.0,8.0)},scale=0.15]
+    \foreach \r in {0,...,7}{\foreach \c in {0,...,7}{
+      \pgfmathtruncatemacro{\ok}{\c<=\r ? 1 : 0}
+      \ifnum\ok=1 \fill[ablue!65] (\c,-\r) rectangle ++(1,-1); \else \fill[black!5] (\c,-\r) rectangle ++(1,-1);\fi}}
+    \foreach \r in {8,...,13}{\foreach \c in {0,...,13}{
+      \pgfmathtruncatemacro{\ok}{(\c<4) || (\c>=8) ? 1 : 0}
+      \ifnum\ok=1 \fill[agreen!65] (\c,-\r) rectangle ++(1,-1); \else \fill[black!5] (\c,-\r) rectangle ++(1,-1);\fi}}
+    \foreach \r in {0,...,7}{\foreach \c in {8,...,13}{\fill[black!5] (\c,-\r) rectangle ++(1,-1);}}
+    \draw[white,line width=0.15pt] (0,0) grid (14,-14);
+    \draw[black!55,line width=0.4pt] (0,0) rectangle (14,-14) (8,0) -- (8,-14) (0,-8) -- (14,-8);
+  \end{scope}
+  \node[font=\tiny] at (11.6,8.2) {NTP}; \node[font=\tiny] at (12.6,8.2) {MTP};
+  \node[font=\footnotesize\bfseries] at (12.05,5.15) {Mặt nạ kép};
+  \draw[arr] (10.7,6.95) -- (10.95,6.95);
+  % student
+  \fill[aregblue,rounded corners=3pt] (13.55,5.05) rectangle (15.85,8.6);
+  \layerblk{13.75}{5.75}{0.38}{2.1}{ablue}{Layer}
+  \layerblk{14.3}{5.75}{0.38}{2.1}{ablue}{Layer}
+  \node at (15.02,6.8) {$\cdots$};
+  \layerblk{15.2}{5.75}{0.38}{2.1}{ablue}{Layer}
+  \foreach \xx in {14.0,14.55} {\draw[trn] (\xx,8.55) -- (\xx,8.08);}
+  \node[pbox=aorange,font=\scriptsize\bfseries,inner sep=1.5pt] at (14.27,8.7) {LoRA r16};
+  \node[font=\footnotesize\bfseries] at (14.7,5.35) {Trò: luồng MTP};
+  \draw[arr] (13.15,6.95) -- (13.5,6.95);
+  % losses and guard
+  \node[draw=black!50,fill=agrayf,rounded corners=3pt,minimum width=3.15cm,minimum height=3.5cm] (L1) at (17.85,6.82) {};
+  \node[font=\small] at (17.85,8.05) {$\mathcal{L}=\mathcal{L}_{\mathrm{ntp}}+\mathcal{L}_{\mathrm{mtp}}$};
+  \node[pbox=agreen,font=\fontsize{6.4}{7.6}\selectfont,text width=2.75cm] at (17.85,6.75) {\textbf{Chọn checkpoint (v2)}\\trên COCO held-out:\\số lần lặp không tăng,\\F1 giảm $\le$ 1 điểm};
+  \node[lbl] at (17.85,5.45) {2 epoch, đỉnh 10.9 GB};
+  \draw[arr] (15.8,6.95) -- (16.27,6.95);
+  \draw[trn] (16.2,6.2) -- (15.93,6.2);
+  % ======================= Stage 2: C3b =======================
+  \draw[stage] (0,0) rectangle (19.6,3.95);
+  \node[tab] at (0,3.95) {Giai đoạn 2 (C3b): tinh chỉnh khối box theo bản nháp, LoRA có cổng $g$};
+  \node[inner sep=0,draw=black!35] (dimg) at (1.25,1.95) {\includegraphics[height=2.6cm]{figs/real/dense200.jpg}};
+  \node[font=\tiny] at (1.25,0.45) {ảnh minh họa (Dense200)};
+  % draft pass (frozen)
+  \fill[aregblue,rounded corners=3pt] (2.55,0.3) rectangle (4.75,3.6);
+  \layerblk{2.75}{0.95}{0.38}{1.9}{ablue}{Layer}
+  \layerblk{3.3}{0.95}{0.38}{1.9}{ablue}{Layer}
+  \node at (4.02,1.9) {$\cdots$};
+  \layerblk{4.2}{0.95}{0.38}{1.9}{ablue}{Layer}
+  \node[font=\scriptsize\bfseries] at (3.65,0.55) {\textcircled{\tiny 1} Nháp, $g=0$};
+  \lock{(4.55,3.1)}
+  \draw[arr] (dimg.east) -- (2.5,1.95);
+  % draft tokens
+  \foreach \t [count=\i] in {[,$x_1'$,$y_1'$,$x_2'$,$y_2'$,]} {\node[tk=ablue] (d\i) at (4.95+0.5*\i,2.6) {\t};}
+  \node[lbl] at (6.7,3.15) {Bản nháp MTP};
+  \node[pbox=ayel,font=\fontsize{6.4}{7.8}\selectfont,text width=2.9cm,align=left] at (6.7,1.35) {\textbf{Bản nháp khi huấn luyện}\\self 40\%, jump 25\%,\\clean 20\%, jitter 15\%};
+  \draw[arr] (4.7,1.95) -- (5.15,1.95) -- (5.15,2.33);
+  % refine pass (gated LoRA)
+  \fill[aregblue,rounded corners=3pt] (8.65,0.3) rectangle (10.85,3.6);
+  \layerblk{8.85}{0.95}{0.38}{1.9}{ablue}{Layer}
+  \layerblk{9.4}{0.95}{0.38}{1.9}{ablue}{Layer}
+  \node at (10.12,1.9) {$\cdots$};
+  \layerblk{10.3}{0.95}{0.38}{1.9}{ablue}{Layer}
+  \foreach \xx in {9.1,9.65} {\draw[trn] (\xx,3.55) -- (\xx,3.08);}
+  \node[pbox=aorange,font=\scriptsize\bfseries,inner sep=1.5pt] at (9.37,3.73) {LoRA, $g=1$};
+  \node[font=\scriptsize\bfseries] at (9.75,0.55) {\textcircled{\tiny 2} Tinh chỉnh};
+  \draw[arr] (d6.east) -- ++(0.25,0) |- (8.6,1.95);
+  % refined tokens
+  \foreach \t [count=\i] in {[,$x_1$,$y_1$,$x_2$,$y_2$,]} {\node[tk=agreen] (r\i) at (11.05+0.5*\i,2.6) {\t};}
+  \node[lbl] at (12.8,3.15) {Box đã sửa};
+  \node[lbl,text width=3.1cm] at (12.8,1.4) {Mỗi tọa độ thấy cả box nháp và đọc lại ảnh qua 36 lớp};
+  \draw[arr] (10.8,1.95) -- (11.25,1.95) -- (11.25,2.33);
+  % loss
+  \node[draw=black!50,fill=agrayf,rounded corners=3pt,minimum width=4.8cm,minimum height=3.3cm] (L2) at (17.1,1.95) {};
+  \node[font=\footnotesize] at (17.1,3.2) {$\mathcal{L}_{\mathrm{CE}}$ trên 6 hàng của cửa sổ};
+  \node[lbl] at (17.1,2.7) {Đích: nhãn giả của Giai đoạn 1};
+  \node[pbox=agreen,font=\fontsize{6.4}{7.8}\selectfont,text width=3.9cm] at (17.1,1.7) {$W(g)=W_0+g\,\tfrac{\alpha}{r}BA$\\$g=0$ ngoài lượt \textcircled{\tiny 2}:\\slow và AR giữ nguyên từng bit};
+  \node[lbl] at (17.1,0.62) {3 epoch, 3.9 giờ, đỉnh 11.3 GB};
+  \draw[arr] (14.3,2.6) -- (14.75,2.6);
+  \draw[arr,dashed] (17.85,5.05) -- (17.85,3.55) node[pos=0.45,left,lbl] {pool và $\hat y$};
+\end{tikzpicture}

@@ -1,0 +1,1425 @@
+\documentclass[10pt]{beamer}
+\usetheme{Madrid}
+\usefonttheme{serif}
+
+
+%---------- Change font style
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+
+\setbeamerfont{frametitle}{family=\sffamily}
+\setbeamerfont{title}{family=\sffamily}
+
+\setbeamerfont{block title}{family=\sffamily}
+\setbeamerfont{block body}{family=\sffamily}
+
+
+%--------
+\usepackage[utf8]{inputenc}
+% \usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+
+\DeclareMathOperator{\sen}{sen}
+\DeclareMathOperator{\tg}{tg}
+
+\usepackage[font=small,labelfont=bf, figurename=Fig.]{caption} 
+\renewcommand{\figurename}{Fig.}
+
+\setbeamertemplate{caption}[numbered]
+\usepackage{fontspec}
+\usepackage[vietnamese]{babel}
+\usepackage{subcaption}
+%%%%%
+\usepackage[font=small,labelfont=bf, figurename=Fig.]{caption} 
+\renewcommand{\figurename}{Fig.}
+\newcommand{\ShortTitle}{Swin-PResU: Phân Đoạn Khối U Não Trên Ảnh MRI}
+\newcommand{\etal}{\textit{et al.}}
+
+\usepackage[
+  backend=biber,
+  style=ieee,
+  sorting=none,
+  language=english,
+  autolang=other
+]{biblatex}
+\addbibresource{reference.bib}
+%%%%
+\makeatletter
+\setbeamertemplate{navigation symbols}{}
+
+\defbeamertemplate*{footline}{}
+{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor\expandafter\beamer@ifempty\expandafter{\beamer@shortinstitute}{}{~~(\insertshortinstitute)}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.6\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\ShortTitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.15\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\hspace*{2em}
+      \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+\makeatother
+
+\setbeamertemplate{background}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[
+      anchor=south east,
+      xshift=-0.22cm,
+      yshift=0.35cm,
+      opacity=1
+    ] at (current page.south east)
+    {\includegraphics[scale=0.035]{Images/logo.jpg}};
+  \end{tikzpicture}
+}
+
+
+
+
+
+%%%%%%
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\newcommand{\shadowedsquare}{%
+  \tikz[baseline=-0.5ex]{
+    % bóng đen phía sau
+    \fill (0.06,-0.06) rectangle (0.26,0.14);
+    % ô vuông chính màu trắng, có viền
+    \draw[fill=white] (0,0) rectangle (0.2,0.2);
+  }%
+}
+
+\newcommand{\posabs}[2][]{
+  \tikz[overlay, remember picture,
+    shift=(current page.south west),
+    x=(current page.south east), y=(current page.north west),
+    #1
+  ]{#2}
+}
+\newcommand{\postextabs}[4][align=left]{
+  \posabs{\node[#1] at (#2,#3) {#4};}
+}
+
+\newcommand{\slideref}[2]{%
+  \noindent
+  \makebox[2.6em][r]{[#1]}\hspace{0.3em}%
+  \parbox[t]{\dimexpr\linewidth-2.9em\relax}{\fullcite{#2}}%
+  \par
+}
+%%%
+\hypersetup{
+     colorlinks   = true,
+     citecolor    = red,
+     linkcolor    = blue,
+     urlcolor     = blue
+}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{pifont}
+
+% \usepackage{subcaption}
+% \usepackage{graphicx}
+%-----------------------------------------
+
+% \logo{\includegraphics[scale=0.035]{Images/logo.jpg}} 
+
+\title{
+\textbf{PHÁT TRIỂN KIẾN TRÚC HỌC SÂU LAI
+CHO PHÂN ĐOẠN KHỐI U NÃO TRÊN ẢNH
+MRI ĐA PHƯƠNG THỨC VỚI BỘ DỮ LIỆU
+BRATS}
+}
+\author[Việt Vũ \& Phúc Nguyên] {\Large BẢO VỆ KHÓA LUẬN TỐT NGHIỆP \\ 
+\normalsize Ngành: Công nghệ Thông tin (7480201)\\
+\normalsize Chuyên ngành: Công nghệ Dữ liệu\\
+\normalsize Ngày 28/03/2026}
+ 
+\institute[]{
+\begin{columns}
+\vspace{0.2cm}
+\column{0.48\textwidth}
+\centering
+\textbf{Sinh viên thực hiện:}\\[0.3em]
+Trương Việt Vũ -- 2274802011045\\
+Nguyễn Phúc Nguyên -- 2274802010586
+
+\column{0.48\textwidth}
+\centering
+\textbf{Giảng viên hướng dẫn:}\\[0.3em]
+ThS.\ Nguyễn Thái Anh\\
+TS.\ Ngô Hoàng Tú
+\end{columns}
+}
+
+\date{} %
+%
+% \setbeamercovered{transparent} 
+\setbeamertemplate{navigation symbols}{} 
+
+%\subject{}
+
+% ---------------------------------------------------------
+% Selecione um estilo de referência
+% \bibliographystyle{apalike}
+% \bibliographystyle{IEEEtran}
+
+%\bibliographystyle{abbrv}
+%\setbeamertemplate{bibliography item}{\insertbiblabel}
+% ---------------------------------------------------------
+
+% ---------------------------------------------------------
+% Incluir os slides nos quais as referências foram citadas
+%\usepackage[brazilian,hyperpageref]{backref}
+
+%\renewcommand{\backrefpagesname}{Citado na(s) página(s):~}
+%\renewcommand{\backref}{}
+%\renewcommand*{\backrefalt}[4]{
+%	\ifcase #1 %
+%		Nenhuma citação no texto.%
+%	\or
+%		Citado na página #2.%
+%	\else
+%		Citado #1 vezes nas páginas #2.%
+%	\fi}%
+% ---------------------------------------------------------
+\hypersetup{
+  colorlinks=true,
+}
+
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=black}
+\setbeamercolor{bibliography entry note}{fg=black}
+\begin{document}
+
+
+
+{
+% \logo{}
+
+% \setbeamertemplate{headline}{
+%   \vspace{2mm}
+%   \hspace{2mm}
+%   \begin{lef}
+%     \includegraphics[scale=0.05]{Images/logo_head.jpg}
+%   \end{lef}
+%   \vspace{-0.5cm}
+% }
+
+\setbeamertemplate{headline}{
+  \vspace{4mm}
+  \makebox[\paperwidth]{
+    \begin{minipage}[c]{0.08\textwidth}
+        \hspace*{0.2cm}
+      \includegraphics[scale=0.1]{Images/logo.jpg}
+    \end{minipage}
+    \hspace*{-1.4cm}
+    \begin{minipage}[c]{0.8\textwidth}
+      \centering
+      \small
+      Trường Đại học Văn Lang\\
+      Trường Công nghệ Văn Lang\\
+      Khoa Công nghệ Thông tin
+    \end{minipage}
+  }
+  \vspace{-0.2cm}
+}
+
+{
+\setbeamertemplate{background}{}
+\begin{frame}
+\titlepage
+\end{frame}
+}
+
+}
+
+
+\begin{frame}{Mục Lục}
+\hypersetup{linkcolor=black}
+
+\vspace{5.5cm}
+\hspace{-1cm}
+\begin{tikzpicture}[remember picture,overlay]
+
+% Ảnh bên trái
+\node[anchor=west] at (1.25,2.70)
+{\includegraphics[width=4cm]{Figures/brain.png}};
+
+% Style cho số
+\tikzset{
+  tocnum/.style={
+    circle,
+    draw=blue!55!black,
+    fill=blue!18,
+    minimum size=0.76cm,
+    inner sep=0pt,
+    font=\normalsize\bfseries
+  },
+  toctitle/.style={
+    draw=blue!55!black,
+    rounded corners=10pt,
+    minimum height=0.82cm,
+    inner xsep=0.48cm,
+    font=\normalsize\bfseries,
+    align=left
+  }
+}
+\vspace{0.4cm}
+% 1
+\node[tocnum] (n1) at (5.15,5.10) {1};
+\node[toctitle, anchor=west] at ($(n1.east)+(0.20,0)$) {Mở Đầu};
+
+% 2
+\node[tocnum] (n2) at (5.95,4.00) {2};
+\node[toctitle, anchor=west] at ($(n2.east)+(0.20,0)$) {Cơ Sở Lý Thuyết};
+
+% 3
+\node[tocnum] (n3) at (6.75,2.90) {3};
+\node[toctitle, anchor=west] at ($(n3.east)+(0.20,0)$) {Phương Pháp Nghiên Cứu};
+
+% 4
+\node[tocnum] (n4) at (5.98,1.80) {4};
+\node[toctitle, anchor=west] at ($(n4.east)+(0.20,0)$) {Kết Quả Nghiên Cứu};
+
+% 5
+\node[tocnum] (n5) at (5.27,0.70) {5};
+\node[toctitle, anchor=west] at ($(n5.east)+(0.20,0)$) {Kết Luận và Đề Xuất};
+
+\end{tikzpicture}
+\end{frame}
+
+%%%%%%%%%
+\section{Mở Đầu}
+
+\begin{frame}{Mở Đầu}
+       \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Lý do chọn đề tài}
+      \end{itemize}
+\begin{itemize} \justifying
+    \item \textbf{U não} là bệnh lý thần kinh nghiêm trọng do có thể xâm lấn hoặc chèn ép các cấu trúc sống còn trong sọ não, đồng thời vẫn tạo gánh nặng đáng kể cho hệ thống y tế \cite{zhou2025global}.
+    
+    \item \textbf{Chụp cộng hưởng từ (MRI)} là phương tiện chủ lực trong chẩn đoán u não, trong đó các chuỗi T1, T1ce, T2 và FLAIR cung cấp thông tin bổ sung để nhận diện các tiểu vùng tổn thương \cite{menze2014multimodal}.
+    
+
+\end{itemize}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/data/sample_0_modalities.png}
+
+    \centering
+    \small Minh họa các chuỗi MRI (T1, T1ce, T2, FLAIR) của một ca u não.
+\end{figure}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=1.5em\hangafter=1
+\makebox[1.5em][l]{[1]} \fullcite{zhou2025global}\par
+
+\noindent\hangindent=1.5em\hangafter=1
+\makebox[1.5em][l]{[2]} \fullcite{menze2014multimodal}\par
+}};
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Mở Đầu}
+       \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Lý do chọn đề tài}
+      \end{itemize}
+        \begin{itemize} \justifying
+    \item \textbf{Mạng nơ-ron tích chập (CNN)} là mô hình học sâu dùng các phép tích chập để trích xuất đặc trưng cục bộ nên có ưu thế trong phục hồi chi tiết không gian và được sử dụng rộng rãi trong phân đoạn ảnh y khoa \cite{milletari2016v}.
+    \vspace{0.5cm}
+      \begin{figure}[ht]
+    \hspace{-0.3cm}
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/cnn.png}
+    \end{figure}
+    \centering
+    \small Kiến trúc mạng CNN.
+        \end{itemize}
+    
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=1.5em\hangafter=1
+\makebox[1.5em][l]{[3]} \fullcite{milletari2016v}\par
+}};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Mở Đầu}
+       \vspace{-0.5cm}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Lý do chọn đề tài}
+  \end{itemize}
+
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \small
+        \vspace{1.3cm}
+      \begin{itemize} \justifying
+        \item \textbf{Transformer} là kiến trúc dựa trên \textbf{self-attention}, mạnh về mô hình hóa ngữ cảnh toàn cục; tuy nhiên khi áp dụng vào phân đoạn u não vẫn gặp khó khăn do dữ liệu không đồng nhất, ranh giới tổn thương mờ và mất cân bằng lớp \cite{liu2021swin}.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.61\textwidth}
+    \vspace{-0.1cm}
+      \centering
+      \includegraphics[width=0.8\linewidth]{Figures/transformer.png}
+      
+      \small Kiến trúc Transformer \cite{vaswani2017attention}.
+    \end{column}
+  \end{columns}
+
+  \begin{tikzpicture}[remember picture,overlay]
+  \node[
+      anchor=south west,
+      xshift=0.2cm,
+      yshift=0.18cm,
+      text width=0.92\paperwidth,
+      align=left
+  ] at (current page.south west) {%
+  {\tiny
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{1pt}
+  
+  \noindent\hangindent=1.5em\hangafter=1
+  \makebox[1.5em][l]{[4]} \fullcite{liu2021swin}\par
+  
+\noindent\hangindent=1.5em\hangafter=1
+  \makebox[1.5em][l]{[5]} \fullcite{vaswani2017attention}\par
+  }};
+  \end{tikzpicture}
+\end{frame}
+\begin{frame}{Mở Đầu}
+       \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Lý do chọn đề tài}
+      \end{itemize}
+      \begin{itemize} \justifying
+    \item Phân đoạn thủ công trên MRI 3D tốn thời gian, phụ thuộc nhiều vào kinh nghiệm chuyên gia và khó bảo đảm tính nhất quán \cite{khan2023machine}.
+   
+    \item Sự thiếu nhất quán giữa các chuyên gia trong quá trình phân đoạn có thể ảnh hưởng đến lập kế hoạch phẫu thuật, xạ trị và theo dõi đáp ứng điều trị \cite{cattaneo2005target}.
+ 
+    \item Do đó, cần một mô hình hybrid vừa nâng cao chất lượng phân đoạn, vừa cân bằng độ được phức tạp để phù hợp triển khai thực tế.
+\end{itemize}
+
+\textbf{$\Rightarrow$ Đây là cơ sở để lựa chọn hướng nghiên cứu mô hình hybrid cho phân đoạn u não tự động trên ảnh MRI.}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=1.5em\hangafter=1
+\makebox[1.5em][l]{[6]} \fullcite{khan2023machine}\par
+
+\noindent\hangindent=1.5em\hangafter=1
+\makebox[1.5em][l]{[7]} \fullcite{cattaneo2005target}\par
+}};
+\end{tikzpicture}
+\end{frame}
+
+ \begin{frame}{Mở Đầu}    
+       \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Mục tiêu của đề tài}
+    \end{itemize}
+\begin{block}{Mục tiêu tổng quát}\justifying
+Đề xuất và phát triển mô hình lai \textbf{Swin-PResU}, trong đó SwinViT làm encoder để khai thác ngữ cảnh toàn cục và Pruned Residual CNN làm decoder để phục hồi chi tiết, tinh chỉnh đường biên; đồng thời hệ thống hoá phương pháp và kết quả nhằm phục vụ công bố khoa học tại \textbf{RIVF 2025}.
+\end{block}
+\textbf{Mục tiêu cụ thể}
+\begin{enumerate} \justifying
+    \item Đề xuất kiến trúc lai \textbf{Swin-PResU}, kết hợp SwinViT encoder và Pruned Residual CNN decoder.
+    
+    \item Đánh giá mô hình trên bộ dữ liệu BraTS20 với các chỉ số Dice và HD95.
+    
+    \item Tối ưu suy luận và thực hiện loại bỏ thành phần (ablation study) để phân tích mức độ đóng góp của từng thành phần trong mô hình đề xuất.
+    
+    \item Hoàn thiện bài báo khoa học làm cơ sở công bố tại \textbf{RIVF 2025}.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Mở Đầu}
+       \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Nội dung \& phạm vi nghiên cứu}
+      \end{itemize}
+    \textbf{Đối tượng nghiên cứu} 
+      \begin{itemize}
+          \item Bài toán: Phân đoạn u não 3D đa phương thức.
+          \item Vùng quan tâm: khối u ngấm thuốc (Enhancing Tumor -- ET), lõi u (Tumor Core -- TC) và toàn bộ khối u (Whole Tumor -- WT).
+        \end{itemize}
+    \textbf{Phạm vi giới hạn}
+    \begin{itemize}
+        \item Dữ liệu: BraTS20 
+        \begin{itemize}
+            \item[\checkmark] 369 ca bệnh bao gồm u tế bào thần kinh đệm bậc cao (HGG) và u tế bào thần kinh đệm bậc thấp (LGG).
+        \end{itemize}
+        \item Đầu vào: 4 chuỗi MRI (T1, T1ce, T2, FLAIR).
+        \item Giới hạn: Không mở rộng dữ liệu hoặc loại ung thư khác.
+      \end{itemize}
+      \textbf{Nội dung nghiên cứu}
+\begin{itemize} \justifying
+    \item Đề xuất mô hình hybrid \textbf{Swin-PResU} cho phân đoạn khối u não trên BraTS20 và đánh giá qua các chỉ số Dice, HD95, FLOPs.
+\end{itemize}
+\end{frame}
+
+
+
+%%%%%%%%%%%%%
+
+
+
+\begin{frame}{Cơ Sở Lý Thuyết}
+    \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Nghiên cứu nước ngoài}
+    \end{itemize} \justifying
+    Trên thế giới, phân đoạn u não từ MRI đa phương thức là bài toán quan trọng trong thị giác máy tính y sinh, hỗ trợ định vị tổn thương, ước lượng thể tích và lập kế hoạch điều trị \cite{wen2023rano}.
+
+\vspace{0.4em}
+\textbf{Các mô hình dựa trên CNN}
+\begin{columns}[T]
+
+    \begin{column}{0.48\textwidth}
+        \centering
+        \vspace{0.2cm}
+        \includegraphics[width=0.9\linewidth]{Figures/unet.jpg}
+        {\small Kiến trúc mô hình U-Net \cite{ronneberger2015u}.}
+    \end{column}
+    
+    \begin{column}{0.50\textwidth} \justifying
+    \vspace{1.4cm}
+        \textbf{U-Net} \cite{ronneberger2015u} là kiến trúc tiêu biểu của nhóm mô hình CNN. Từ nền tảng này, nhiều biến thể đã được phát triển cho phân đoạn ảnh y sinh.
+    \end{column}
+\end{columns}
+\vspace{0.8cm}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\noindent\hangindent=1.5em\hangafter=1
+\hspace{-0.175cm}\makebox[1.5em][l]{[8]} \fullcite{ronneberger2015u}\par
+
+\noindent\hangindent=1.5em\hangafter=1
+\makebox[1.5em][l]{[9]} \fullcite{wen2023rano}\par
+}};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Cơ Sở Lý Thuyết}
+    \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Nghiên cứu nước ngoài}
+    \end{itemize}
+    \textbf{Các mô hình tiêu biểu dựa trên Transformer} 
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{
+>{\raggedright\arraybackslash}p{1.8cm}
+>{\raggedright\arraybackslash}p{3.4cm}
+>{\raggedright\arraybackslash}p{5.6cm}
+}
+\toprule
+\textbf{Mô hình} & \textbf{Đặc điểm} & \textbf{Đóng góp chính} \\
+\midrule
+
+\textbf{UNETR} 
+& Transformer encoder kết hợp U-Net decoder 
+& Kiến trúc tiêu biểu cho phân đoạn ảnh y khoa \cite{hatamizadeh2022unetr} \\
+
+\textbf{TransBTS} 
+& Mô hình lai 3D CNN--Transformer 
+& BraTS20: Dice 78.73/90.09/81.73\%, HD95 17.947/4.964/9.769 mm trên ET/WT/TC \cite{wang2021transbts} \\
+
+\textbf{Swin UNETR} 
+& Swin Transformer phân cấp 
+& BraTS21: Dice 0.853/0.927/0.876\%, HD95 16.326/4.739/15.309 mm trên ET/WT/TC \cite{hatamizadeh2021swin} \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Xu hướng tối ưu hoá} 
+\begin{itemize} \justifying
+    \item Mặc dù Transformer 3D đã đạt được kết quả rất tốt, mô hình này đòi hỏi độ phức tạp tính toán cao, dẫn đến tiêu tốn nhiều tài nguyên bộ nhớ; do đó, việc giảm độ phức tạp và nâng cao hiệu quả suy luận vẫn là một hướng nghiên cứu quan trọng \cite{liu2021swin}.
+\end{itemize}
+\vspace{1.0cm}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[10]} \fullcite{hatamizadeh2022unetr}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[11]} \fullcite{wang2021transbts}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[12]} \fullcite{hatamizadeh2021swin}\par
+}};
+\end{tikzpicture}
+
+\end{frame}
+
+\section{Cơ Sở Lý Thuyết}
+
+\begin{frame}{Cơ Sở Lý Thuyết}
+% \hypersetup{citecolor=red}
+       \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Nghiên cứu trong nước}
+
+
+\begin{block}{\fontsize{11}{12}\selectfont Sử dụng mô hình U-Net với image-driven level set loss \cite{van2021brain}}\justifying
+Đề xuất kết hợp U-Net với hàm mất mát lai gồm Dice loss và image-driven level set loss giúp cải thiện Dice và IoU so với các hàm mất mát phổ biến.
+\end{block}
+
+\begin{block}{\fontsize{11}{12}\selectfont Ứng dụng của học sâu trong phân đoạn khối u não \cite{thu2022application}} \justifying
+Xây dựng quy trình phân đoạn u thần kinh đệm trên BraTS bằng mô hình U-Net cải tiến. Kết quả Dice đạt 0{,}88 (WT), 0{,}81 (TC), 0{,}76 (ET).
+\end{block}
+
+\begin{block}{\fontsize{11}{12}\selectfont Phát hiện vùng bất thường trên ảnh MRI não với mô hình Swin-Unet \cite{thư2024phat}} \justifying
+So sánh U-Net, ResNet và Swin-UNet trên dữ liệu MRI não, trong đó Swin-UNet đạt độ chính xác 0{,}88 và mIoU, mDSC đều trên 0{,}89.
+\end{block}
+    \end{itemize}
+    \vspace{1.0cm}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[13]} \fullcite{van2021brain}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[14]} \fullcite{thu2022application}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[15]} \fullcite{thư2024phat}\par
+}};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Cơ Sở Lý Thuyết}
+    \begin{itemize}
+      \item[\shadowedsquare]<1-> \textbf{Nhận xét chung và khoảng trống nghiên cứu}
+    \end{itemize}
+    
+    \begin{itemize} \justifying
+        \item Các mô hình \textbf{CNN/U-Net} là nền tảng mạnh cho phân đoạn u não, nhưng còn hạn chế trong khai thác phụ thuộc dài hạn và xử lý vùng biên \cite{khan2023machine}.
+        
+        \item Các mô hình \textbf{Transformer} và \textbf{hybrid CNN--Transformer} cải thiện ngữ cảnh toàn cục, nhưng thường đòi hỏi độ phức tạp tính toán và bộ nhớ lớn \cite{hatamizadeh2021swin,wang2021transbts}.
+        
+        % \item Các hướng \textbf{tối ưu hóa độ phức tạp tính toán} đã được quan tâm, nhưng chưa luôn được thiết kế song hành với độ chính xác \cite{han2015learning,he2017channel}.
+    \end{itemize}
+
+    \vspace{0.4em}
+    $\Rightarrow$ Do đó, nhóm đề xuất mô hình \textbf{Swin-PResU}, lai ghép giữa CNN và Transformer dựa trên kiến trúc U-Net kết hợp với kỹ thuật pruning để giảm độ phức tạp tính toán mà vẫn đảm bảo được độ chính xác vùng biên tốt trong phân đoạn u não, kiểm chứng trên bộ dữ liệu BraTS20.
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[6]} \fullcite{khan2023machine}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[11]} \fullcite{hatamizadeh2021swin}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[12]} \fullcite{wang2021transbts}\par
+}};
+\end{tikzpicture}
+
+\end{frame}
+
+
+
+
+\section{Phương Pháp Nghiên Cứu}
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Quy trình thực hiện}
+  \end{itemize}
+        \centering
+        \includegraphics[width=0.7\linewidth]{Figures/pipelines_V2.pdf}
+
+  \end{frame}
+
+
+
+
+
+  \begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Dữ liệu BraTS \& các đặc trưng chính}
+  \end{itemize}
+\begin{itemize} \justifying
+    \item \textbf{Nguồn gốc và quy mô:} BraTS20 là benchmark chuẩn cho phân đoạn u não, gồm các ca glioma tiền phẫu đa trung tâm; dữ liệu bao gồm 369 ca training có nhãn, 125 ca validation và 166 ca testing với ground truth ẩn \cite{cbica2020bratsdata}.
+    
+    \item \textbf{Cấu trúc:} mỗi ca gồm 4 chuỗi MRI đa mô thức; tập training đi kèm nhãn cho các vùng ET, TC và WT \cite{cbica2020bratstasks}.
+\end{itemize}
+
+\vspace{0.2em}
+\begin{figure}
+\centering
+\begin{subfigure}[t]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/data/b1.png}
+    \caption{BraTS20\_Training\_030}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/data/b2.png}
+    \caption{BraTS20\_Training\_059}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/data/b4.png}
+    \caption{BraTS20\_Training\_363}
+\end{subfigure}
+\end{figure}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[16]} \fullcite{cbica2020bratsdata}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[17]} \fullcite{cbica2020bratstasks}\par
+}};
+\end{tikzpicture}
+  \end{frame}
+
+    \begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Dữ liệu BraTS \& các đặc trưng chính}
+  \end{itemize}
+  BraTS20 sử dụng 4 chuỗi MRI đa mô thức \cite{menze2014multimodal,cbica2020bratsdata}:
+
+\vspace{0.4em}
+\begin{itemize}
+    \item \textbf{T1:} thể hiện tốt cấu trúc giải phẫu nền, làm mốc đối chiếu.
+    \item \textbf{T1ce:} làm nổi bật vùng tăng bắt thuốc, quan trọng để nhận diện ET.
+    \item \textbf{T2:} giúp làm rõ các vùng tổn thương có hàm lượng nước cao, hỗ trợ quan sát vùng bất thường và mức độ lan rộng của khối u.
+    \item \textbf{FLAIR:} ức chế tín hiệu dịch não tủy, làm rõ vùng phù và mô bị xâm lấn.
+\end{itemize}
+
+    \vspace{0.3em}
+ \begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}
+                >{\centering\arraybackslash}p{0.9cm}
+                >{\raggedright\arraybackslash}p{4.4cm}
+                >{\centering\arraybackslash}p{0.7cm}
+                >{\centering\arraybackslash}p{0.7cm}
+                >{\centering\arraybackslash}p{0.7cm}}
+\toprule
+\textbf{Thành phần} & \textbf{Nhãn} & \textbf{Diễn giải} & \textbf{ET} & \textbf{TC} & \textbf{WT} \\
+\midrule
+Background & 0 & Không thuộc khối u &  &  &  \\
+
+NCR/NET & 1 & Hoại tử và lõi không ngấm thuốc &  & $\checkmark$ & $\checkmark$ \\
+
+ED & 2 & Phù quanh u / mô bị xâm lấn &  &  & $\checkmark$ \\
+
+ET & 4 & Khối u ngấm thuốc & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\midrule
+\multicolumn{3}{l}{\textbf{Quy đổi vùng đánh giá}} 
+& \textbf{\{4\}} 
+& \textbf{\{1,4\}} 
+& \textbf{\{1,2,4\}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+  \end{frame}
+
+
+    \begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Chuẩn bị dữ liệu}
+      \end{itemize}
+      \textbf{Tiền xử lí dữ liệu}
+    \begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/preprocess_V2.pdf}
+\end{figure}
+
+\vspace{-0.2em}
+\textbf{Công dụng của các bước tiền xử lí}
+\begin{itemize} \justifying
+    \item Chuẩn hoá không gian bằng Right-Anterior-Superior (RAS) và resample \(1\times1\times1\) để dữ liệu nhất quán về hình học.
+    \item Chuẩn hoá cường độ bằng Z-score theo từng modality để giảm sai khác tín hiệu giữa các ca chụp.
+    \item Crop foreground và pad/crop về \(128^3\) để giảm nền dư thừa và thống nhất kích thước đầu vào.
+    \item Remap nhãn giúp dữ liệu tương thích với cấu hình phân đoạn của mô hình.
+\end{itemize}
+
+  \end{frame}
+
+      \begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Chuẩn bị dữ liệu}
+  \end{itemize}
+  \textbf{Tăng cường dữ liệu}
+  %   \vspace{0.3em} \justifying
+    
+  % Tăng cường dữ liệu được áp dụng để tăng khả năng tổng quát hoá, giảm overfitting và cải thiện độ ổn định của mô hình.
+
+\begin{itemize} \justifying
+    \item \textbf{Nhóm biến đổi hình học:} gồm flip 3 trục, xoay \(90^\circ\), affine và elastic deformation để tăng hình dạng, vị trí và hướng quan sát của khối u.
+    
+    \item \textbf{Nhóm biến đổi cường độ:} gồm Gaussian noise, adjust contrast và scale intensity để mô phỏng nhiễu thu nhận, thay đổi tương phản và biến thiên độ sáng giữa các máy chụp.
+    
+    \item Các phép tăng cường này giúp mô hình học đặc trưng ổn định hơn, thay vì phụ thuộc vào một hình dạng hay mức cường độ cố định.
+\end{itemize}
+\vspace{0.2em}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/BraTS20_Training_002_aug.png}
+\end{figure}
+  \end{frame}
+
+
+
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kiến trúc mô hình đề xuất}
+  \end{itemize}
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/model.pdf}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kiến trúc mô hình đề xuất}
+  \end{itemize}
+  \begin{itemize} \justifying
+    \item \textbf{Khối đầu vào \& biểu diễn dữ liệu:} bốn modality MRI được ghép theo cơ chế early fusion thành thể tích \(4\times128\times128\times128\), sau đó chia thành các patch 3D không chồng lấp để tạo lưới token đầu vào cho encoder.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Figures/modelb1.pdf}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kiến trúc mô hình đề xuất}
+  \end{itemize}
+  \begin{itemize} \justifying
+    \item \textbf{Encoder SwinViT phân cấp:} trích xuất đặc trưng đa tỉ lệ bằng window-based self-attention và shifted windows, giúp mở rộng ngữ cảnh hiệu quả nhưng vẫn kiểm soát độ phức tạp tính toán trên dữ liệu MRI 3D.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Figures/modelb2.pdf}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kiến trúc mô hình đề xuất}
+  \end{itemize}
+  \begin{itemize} \justifying
+    \item \textbf{Decoder Pruned Residual CNN (PResU):} phục hồi đặc trưng theo kiểu U-Net bằng upsample + skip-connection + residual block; luồng kênh được khôi phục tuần tự từ \((384 \times 8^3)\) đến \((48 \times 128^3)\) trước khi tạo đầu ra phân đoạn.
+    \item Thiết kế này tăng cường hợp nhất đặc trưng đa tỉ lệ và giữ chi tiết cục bộ; đồng thời structured pruning giúp giảm chi phí suy luận nhưng vẫn duy trì hiệu năng.
+\end{itemize}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Figures/modelb3.pdf}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kiến trúc mô hình đề xuất}
+  \end{itemize}
+  \begin{itemize} \justifying
+    \item \textbf{Segmentation head:} sử dụng tích chập \(\mathbf{1\times1\times1}\) để ánh xạ đặc trưng cuối của decoder thành logits theo từng voxel, tạo đầu ra phân lớp cho background, ET, TC và WT.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Figures/modelb4.pdf}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Hàm mất mát \& chiến lược tối ưu}
+    \end{itemize}
+    
+\textbf{Hàm mất mát}
+\vspace{0.2cm}
+
+Mô hình sử dụng \textbf{hàm mất mát lai Dice + Cross-Entropy} \cite{hatamizadeh2021swin}: 
+\begin{equation}
+\mathcal{L}
+=
+\frac{1}{2}
+\left(
+1-\frac{2}{K}\sum_{k=1}^{K}
+\frac{\sum_{i=1}^{I} y_{i,k} g_{i,k}}
+{\sum_{i=1}^{I} y_{i,k}^{2}+\sum_{i=1}^{I} g_{i,k}^{2}+\varepsilon}
+\right)
++
+\frac{1}{2}
+\left(
+-\sum_{k=1}^{K}\sum_{i=1}^{I} g_{i,k}\log\!\left(y_{i,k}\right)
+\right).
+\end{equation}
+
+
+\vspace{0.5cm}
+\textbf{Chiến lược tối ưu}
+\vspace{0.2cm} \justifying
+
+Mô hình được tối ưu bằng \textbf{AdamW}, với \textbf{lịch learning rate warm-up ngắn kết hợp cosine annealing} \cite{loshchilov2016sgdr}. Để phù hợp với huấn luyện 3D trong điều kiện giới hạn bộ nhớ, pipeline sử dụng \textbf{Automatic Mixed Precision (AMP)}, \textbf{gradient accumulation}, \textbf{lưu best checkpoint theo validation} và \textbf{early stopping} (patience = 50 epochs).
+
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[12]} \fullcite{hatamizadeh2021swin}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[18]} \fullcite{loshchilov2016sgdr}\par
+}};
+\end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Thiết lập đánh giá \& mô hình so sánh}
+  \end{itemize}
+  \begin{block}{Thiết lập huấn luyện và suy luận}
+\begin{itemize} \justifying
+    \item Dữ liệu chia theo tỉ lệ 80/10/10 và đánh giá bằng 5-fold cross-validation.
+    \item Pipeline triển khai huấn luyện với batch size = 2, gradient accumulation = 16, early stopping và lưu best checkpoint.
+    \item Suy luận sử dụng sliding-window với overlap = 0.75, kết hợp Test-Time Augmentation (TTA) theo các phép lật trục và hậu xử lý Largest Connected Component (LCC).
+\end{itemize}
+\end{block}
+
+\begin{block}{Mô hình so sánh}
+\begin{itemize} \justifying
+    \item 3D U-Net, nnU-Net: đại diện cho nhóm CNN mạnh.
+    \item UNETR, SwinUNETR, nnFormer, TMA-TransBTS: đại diện cho nhóm Transformer / hybrid CNN--Transformer.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Chỉ số đánh giá \& độ phức tạp mô hình}
+  \end{itemize}
+  \begin{itemize}
+    \item Hai chỉ số chính dùng để đánh giá chất lượng phân đoạn là \textbf{Dice Similarity Coefficient (DSC)} \cite{renugadevi2025novel}:
+\end{itemize}
+\vspace{-0.3em}
+\begin{align}
+\mathrm{DSC}\left({\cal Y},{\cal G}\right)
+=
+\frac{\left|{\cal Y}\cap{\cal G}\right|}
+{\left(\left|{\cal Y}\right|+\left|{\cal G}\right|\right)/2},
+\label{eq:dsc_metric}
+\end{align}
+\hspace{0.7cm} và \textbf{Hausdorff Distance 95th Percentile (HD95)} \cite{menze2014multimodal}:
+\vspace{-0.9em}
+\begin{align}
+{\rm{HD95}}\left({\cal Y},{\cal G}\right)
+&= \max \Big\{ {\rm{hd95}}\left({\cal Y},{\cal G}\right),\,{\rm{hd95}}\left({\cal G},{\cal Y}\right) \Big\},
+\label{eq:hd95_metric}\\
+{\rm{hd95}}\left({\cal Y},{\cal G}\right)
+&= {\mathbb{Q}}_{95}\Big\{\, \mathop{\sup}\limits_{y \in {\cal Y}} \ \mathop{\inf}\limits_{g \in {\cal G}} \ d\left(y,g\right) \Big\},
+\label{eq:hd95_directed}\\
+{\rm{hd95}}\left({\cal G},{\cal Y}\right)
+&= {\mathbb{Q}}_{95}\Big\{\, \mathop{\sup}\limits_{g \in {\cal G}} \ \mathop{\inf}\limits_{y \in {\cal Y}} \ d\left(g,y\right) \Big\}.
+\end{align}
+
+\vspace{-0.4em}
+\begin{itemize}
+    \item \textbf{DSC} phản ánh độ chồng lấp vùng, \textbf{HD95} phản ánh độ chính xác biên.
+\end{itemize}
+\begin{tikzpicture}[remember picture,overlay]
+\node[
+    anchor=south west,
+    xshift=0.2cm,
+    yshift=0.18cm,
+    text width=0.92\paperwidth,
+    align=left
+] at (current page.south west) {%
+{\tiny
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[2]} \fullcite{menze2014multimodal}\par
+
+\noindent\hangindent=2.2em\hangafter=1
+\makebox[2.2em][l]{[19]} \fullcite{renugadevi2025novel}\par
+
+}};
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Phương Pháp Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Chỉ số đánh giá \& độ phức tạp mô hình}
+  \end{itemize}
+
+  \begin{itemize}
+    \item Độ phức tạp được phân tích qua \textbf{số lượng tham số}:
+  \end{itemize}
+
+  \vspace{-0.2em}
+  \begin{equation}
+  N_{\mathrm{params}}
+  =
+  \sum_{\ell =1}^L
+  \tikz[remember picture,baseline=(paramell.base)]{
+    \node[inner sep=0pt,outer sep=0pt] (paramell) {$N_{\mathrm{params}}^{(\ell)}$};
+  },
+  \label{eq:num_params}
+  \end{equation}
+
+  % Mũi tên chú thích
+\begin{tikzpicture}[remember picture,overlay]
+  \node[
+    text=blue!75!black,
+    font=\scriptsize\bfseries,
+    anchor=west
+  ] (notelabel) at ($(paramell.south east)+(-0.02cm,-0.42cm)$)
+  {Số tham số của lớp $\ell$};
+
+  \draw[
+    -{Latex[length=2.2mm]},
+    blue!75!black,
+    thick
+  ]
+  (notelabel.west)
+  .. controls +(-0.80cm,0.06cm) and +(0.02cm,-0.03cm) ..
+  ([xshift=3.5pt,yshift=-1.3pt]paramell.base west);
+\end{tikzpicture}
+
+  \hspace{0.7cm} và \textbf{FLOPs/GFLOPs:}
+\begin{equation}
+\mathrm{FLOPs}(\mathrm{Conv3D})
+\approx
+2 \cdot D_{\mathrm{out}} H_{\mathrm{out}} W_{\mathrm{out}}
+\cdot
+\tikz[remember picture,baseline=(cin.base)]{
+  \node[inner sep=0pt,outer sep=0pt] (cin) {$C_{\mathrm{in}}$};
+}
+\cdot
+\tikz[remember picture,baseline=(filt.base)]{
+  \node[inner sep=0pt,outer sep=0pt] (filt) {$F$};
+}
+\cdot K_x K_y K_z.
+\label{eq:flops_conv3d}
+\end{equation}
+
+\begin{tikzpicture}[remember picture,overlay]
+  % Chú thích cho C_in
+  \node[
+    text=blue!75!black,
+    font=\scriptsize\bfseries,
+    anchor=east
+  ] (cinlabel) at ($(cin.south)+(-0.52cm,-0.48cm)$)
+  {Số kênh đầu vào};
+
+  \draw[
+    -{Latex[length=2.2mm]},
+    blue!75!black,
+    thick
+  ]
+  (cinlabel.east)
+  .. controls +(0.35cm,0.03cm) and +(-0.10cm,-0.18cm) ..
+  ([xshift=-1.2pt,yshift=-0.5pt]cin.south);
+
+  % Chú thích cho F
+  \node[
+    text=blue!75!black,
+    font=\scriptsize\bfseries,
+    anchor=west
+  ] (flabel) at ($(filt.south)+(0.52cm,-0.48cm)$)
+  {Số lượng filter};
+
+  \draw[
+    -{Latex[length=2.2mm]},
+    blue!75!black,
+    thick
+  ]
+  (flabel.west)
+  .. controls +(-0.35cm,0.03cm) and +(0.10cm,-0.18cm) ..
+  ([xshift=0pt,yshift=-0.5pt]filt.south);
+\end{tikzpicture}
+  \vspace{-0.2em}
+  \begin{itemize}
+    \item Các chỉ số này giúp đối chiếu giữa \textbf{độ chính xác phân đoạn} và \textbf{chi phí tính toán} khi triển khai thực tế.
+  \end{itemize}
+\end{frame}
+
+
+
+% \section{Kết Quả Nghiên Cứu}
+%   \begin{frame}{Kết Quả Nghiên Cứu}
+%   \begin{itemize}
+%     \item[\shadowedsquare]<1-> \textbf{Mô hình đề xuất Swin-PResU}
+%   \end{itemize}
+%   \begin{itemize} \justifying
+%     \item Đầu ra 1 là mô hình \textbf{Swin-PResU} gồm bản đầy đủ và bản pruning 20\% ở decoder.
+    
+%     \item Mô hình theo khung U-Net 3D lai CNN--Transformer, kết hợp SwinViT encoder và residual CNN decoder.
+    
+%     \item Structured pruning được áp dụng ở decoder để giảm tham số, FLOPs và chi phí suy luận.
+    
+%     \item Kết quả này là cơ sở cho các phân tích benchmark, ablation và đánh đổi hiệu năng -- độ phức tạp.
+%   \end{itemize}
+
+% \end{frame}
+
+
+\begin{frame}{Kết Quả Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kết quả định lượng trên BraTS20}
+  \end{itemize}
+
+\begin{columns}[T]
+    \begin{column}{0.24\textwidth}
+        \small
+        \vspace{0.8em}
+        \begin{itemize}
+            \item \textbf{Bảng:} Kết quả phân đoạn theo từng vùng u trên BraTS20.
+        \end{itemize}
+    \end{column}
+
+    \begin{column}{0.74\textwidth}
+        \begin{table}
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{5pt}
+        \renewcommand{\arraystretch}{1.08}
+        \begin{tabular}{lcc}
+          \toprule
+          \textbf{Vùng u} & \textbf{DSC (\%) $\uparrow$} & \textbf{HD95 (mm) $\downarrow$} \\
+          \midrule
+          ET         & 83.7 & 4.01  \\
+          TC         & 85.5 & 7.20  \\
+          WT         & 89.5 & 11.81 \\
+          \midrule
+          Trung bình & 86.2 & 7.67  \\
+          \bottomrule
+        \end{tabular}
+        \end{table}
+    \end{column}
+\end{columns}
+
+\vspace{0.2em}
+
+\begin{figure}
+  \centering
+  \begin{subfigure}[t]{0.35\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/pred_test_1.jpg}
+    \caption{Kết quả từ mô hình đề xuất Swin-PResU}
+  \end{subfigure}
+  \hspace{0.01\linewidth}
+  \begin{subfigure}[t]{0.35\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/pred_test_2.jpg}
+    \caption{Kết quả nhãn thực tế}
+  \end{subfigure}
+\end{figure}
+\end{frame}
+
+  \begin{frame}{Kết Quả Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Kết quả định lượng trên BraTS20}
+  \end{itemize}
+\begin{columns}[T]
+    \begin{column}{0.38\textwidth}
+ 
+        \begin{itemize}
+        
+        \vspace{0.3cm}
+        \item \textbf{Bảng:} So sánh DSC (\%) theo từng vùng u.
+        
+        \vspace{2.4cm}
+        
+        \item \textbf{Bảng:} So sánh HD95 (mm) theo từng vùng u.
+        \end{itemize}
+    \end{column}
+
+    \begin{column}{0.58\textwidth}
+        \begin{table}[ht]
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{5pt}
+        \renewcommand{\arraystretch}{1.08}
+        \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Phương pháp} & \textbf{ET} & \textbf{TC} & \textbf{WT} & \textbf{Mean} \\
+        \midrule
+        3D U-Net & 72.49 & 78.47 & 90.74 & 80.57 \\
+        UNETR & 69.97 & 76.60 & 88.50 & 78.36 \\
+        SwinUNETR & 72.18 & 79.59 & 91.87 & 81.21 \\
+        nnFormer & 71.45 & 79.57 & 91.80 & 80.94 \\
+        TMA-TransBTS & 74.86 & 79.64 & \textbf{92.31} & 82.27 \\
+        nnU-Net & 79.90 & 85.10 & 91.20 & 85.40 \\
+        \textbf{Swin-PResU} & \textbf{83.70} & \textbf{85.50} & 89.50 & \textbf{86.20} \\
+        \bottomrule
+        \end{tabular}
+        \end{table}
+
+        \vspace{-0.1cm}
+
+        \begin{table}[ht]
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{1.08}
+        \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Phương pháp} & \textbf{ET} & \textbf{TC} & \textbf{WT} & \textbf{Mean} \\
+        \midrule
+        3D U-Net & 8.24 & 9.56 & 10.32 & 9.37 \\
+        UNETR & 9.94 & 15.12 & 15.39 & 13.48 \\
+        SwinUNETR & 7.47 & 23.01 & 13.73 & 14.74 \\
+        nnFormer & 8.10 & 13.59 & 10.99 & 10.90 \\
+        TMA-TransBTS & 7.71 & 9.81 & 10.56 & 9.36 \\
+        nnU-Net & 6.51 & 8.23 & \textbf{9.88} & 8.21 \\
+        \textbf{Swin-PResU} & \textbf{4.01} & \textbf{7.20} & 11.81 & \textbf{7.67} \\
+        \bottomrule
+        \end{tabular}
+        \end{table}
+    \end{column}
+\end{columns}
+
+\end{frame}
+
+  \begin{frame}{Kết Quả Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Nghiên cứu ablation và độ phức tạp của mô hình}
+  \end{itemize}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.24\textwidth}
+        \begin{itemize}
+
+        \vspace{0.3cm}
+        \item\textbf{Bảng:} Nghiên cứu ablation của các thành phần chính.
+        
+        \vspace{0.8cm}
+        
+        \item \textbf{Bảng:} So sánh độ phức tạp mô hình.
+        \end{itemize}
+    \end{column}
+
+    \begin{column}{0.74\textwidth}
+        \begin{table}[ht]
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{1.08}
+        \begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}cc}
+        \toprule
+        \textbf{Biến thể} & \textbf{Mean Dice (\%) $\uparrow$} & \textbf{GFLOPs $\downarrow$} \\
+        \midrule
+        \textbf{Mô hình đầy đủ (Swin-PResU)} & \textbf{86.2} & 1102 \\
+        Không dùng encoder SwinViT & 81.0 & 1033 \\
+        Không dùng residual blocks & 84.5 & \textbf{408} \\
+        Không pruning (20\%) & 85.9 & 1721 \\
+        \bottomrule
+        \end{tabular}
+        \end{table}
+
+        \vspace{0.35em}
+
+        \begin{table}[ht]
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{5pt}
+        \renewcommand{\arraystretch}{1.08}
+        \begin{tabular}{lcc}
+        \toprule
+        \textbf{Phương pháp} & \textbf{Số tham số} & \textbf{Chi phí tính toán} \\
+        \midrule
+        3D U-Net & 16M & 1900 GFLOPs \\
+        UNETR & 102M & 180 GFLOPs \\
+        SwinUNETR & 62M & 794 GFLOPs \\
+        nnFormer & 150M & 372 GFLOPs \\
+        TMA-TransBTS & 31M & 142 GFLOPs \\
+        nnU-Net & 31M & 1200 GFLOPs \\
+        \textbf{Swin-PResU} & 78M & 1102 GFLOPs \\
+        \bottomrule
+        \end{tabular}
+        \end{table}
+    \end{column}
+\end{columns}
+\end{frame}
+
+  \begin{frame}{Kết Quả Nghiên Cứu}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Công bố khoa học}
+  \end{itemize}
+
+    Nội dung chính của đồ án này đã được phản biện và công bố
+    tại hội nghị quốc tế RIVF 2025. Kết quả này đồng thời góp phần hoàn thành mục tiêu 4.
+    \begin{itemize}
+        \footnotesize
+        \item N. P. Nguyen*, D. T. T. Hang, T. V. Vu*, N. H. Tu, and N. T. Anh, “Swin-PResU: Hybrid SwinViT and Pruned Residual CNN for Precise Brain Tumor MRI Segmentation,” in \textit{Proc. IEEE RIVF Int. Conf. Comput. Commun. Technol. (RIVF)}, Ho Chi Minh City, Vietnam, 2025, pp. 149-154, doi: \href{https://ieeexplore.ieee.org/document/11365112}{10.1109/RIVF68649.2025.11365112}.
+    \end{itemize}
+    
+  
+\begin{figure}[htb]
+    \centering
+        \centering
+        \includegraphics[width=0.55\linewidth]{Images/ieee1.png} 
+\end{figure}
+\end{frame}
+
+\section{Kết Luận và Đề Xuất}
+  \begin{frame}{Kết Luận và Đề Xuất}
+  \begin{itemize}
+    \item[\shadowedsquare]<1-> \textbf{Tóm tắt quá trình nghiên cứu \& định hướng phát triển}
+  \end{itemize}
+  \begin{block}{Tóm tắt quá trình nghiên cứu}
+\begin{itemize} \justifying
+    \item Đề tài tập trung vào bài toán phân đoạn tự động u não trên ảnh MRI đa mô thức theo chuẩn BraTS20 với ba vùng đánh giá WT/TC/ET.
+    \item Mô hình \textbf{Swin-PResU} được xây dựng theo kiến trúc U-shaped 3D, kết hợp encoder Swin ViT và decoder CNN residual.
+    \item Kết quả cho thấy mô hình đạt DSC trung bình 86.2\% và HD95 trung bình 7.67 mm, đồng thời cho trade-off hợp lý giữa hiệu năng và độ phức tạp.
+\end{itemize}
+\end{block}
+
+\begin{block}{Định hướng phát triển}
+\begin{itemize} \justifying
+    \item Nâng độ tin cậy tại các vùng nhỏ và biên mờ, đặc biệt ở ET và TC.
+    \item Mở rộng đánh giá theo kịch bản đa trung tâm/cross-domain để kiểm chứng khả năng tổng quát hóa và kiểm chứng hiệu quả trên nhiều bộ dữ liệu.
+    \item Tiếp tục tối ưu suy luận bằng các hướng như quantization, distillation hoặc backbone nhẹ hơn.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% \begin{frame}[allowframebreaks]{References}
+\begin{frame}[allowframebreaks]{Tài liệu tham khảo}
+\renewcommand*{\bibfont}{\fontsize{7.2pt}{7.2pt}\selectfont}
+\printbibliography
+\end{frame}
+
+
+%%%%%%
+\begin{frame}
+
+\begin{center}\large 
+    \textbf{Trân trọng cảm ơn Quý Thầy Cô\\ trong Hội đồng đã lắng nghe!}
+
+\end{center}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.25\textwidth]{Images/Thankyou.png}
+    \includegraphics[width=0.25\textwidth]{Images/question.png}
+\end{figure}
+
+
+\end{frame}
+
+\end{document}

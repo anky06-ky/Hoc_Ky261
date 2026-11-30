@@ -1,0 +1,52 @@
+{
+  "so_bai": 40,
+  "so_kiem_tra_dat": 39,
+  "so_anime": 12294,
+  "rating_hop_le": 6337232,
+  "so_netflix": 6234,
+  "so_myntra": 12491,
+  "so_sanh_mo_hinh": {
+    "Anime": [
+      {
+        "model": "Count",
+        "fit_seconds": 0.18832830002065748,
+        "query_ms": 2.9297249973751605,
+        "features": 43
+      },
+      {
+        "model": "TF-IDF",
+        "fit_seconds": 0.1943637999938801,
+        "query_ms": 2.8005550033412874,
+        "features": 43
+      }
+    ],
+    "Netflix": [
+      {
+        "model": "Count",
+        "fit_seconds": 0.49503610003739595,
+        "query_ms": 5.827120004687458,
+        "features": 16151
+      },
+      {
+        "model": "TF-IDF",
+        "fit_seconds": 0.6092211999930441,
+        "query_ms": 4.326760000549257,
+        "features": 16151
+      }
+    ],
+    "Myntra": [
+      {
+        "model": "Count",
+        "fit_seconds": 0.7840788000030443,
+        "query_ms": 7.1849600004497916,
+        "features": 8418
+      },
+      {
+        "model": "TF-IDF",
+        "fit_seconds": 0.9195007999660447,
+        "query_ms": 5.206114996690303,
+        "features": 8418
+      }
+    ]
+  }
+}

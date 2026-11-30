@@ -1,0 +1,70 @@
+% Fig. 2: LocateAnything-3B architecture (3D layer blocks, real SROIE data). \input by the report.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ---------------- input
+  \draw[grp] (0,0.25) rectangle (2.7,5.25);
+  \node[font=\small\bfseries] at (1.35,4.95) {Đầu vào};
+  \node[inner sep=0,draw=black!35] (img) at (1.35,3.05) {\includegraphics[height=3.0cm]{figs/real/sroie.jpg}};
+  \node[pbox=apurple,font=\footnotesize,minimum width=2.3cm,minimum height=0.62cm] (prm) at (1.35,0.85) {Prompt: tên nhãn};
+  % ---------------- patches (stacked feature cards)
+  \fill[agrayf,draw=black!25] (3.36,1.67) rectangle ++(1.44,2.6);
+  \fill[agrayf,draw=black!30] (3.23,1.56) rectangle ++(1.44,2.6);
+  \node[inner sep=0,anchor=south west] (pt) at (3.1,1.45) {\includegraphics[height=2.6cm,width=1.44cm]{figs/real/sroie.jpg}};
+  \draw[ablue!70,line width=0.3pt,shift={(3.1,1.45)},xstep=0.24,ystep=0.26] (0,0) grid (1.44,2.6);
+  \draw[ablue,line width=0.6pt] (3.1,1.45) rectangle ++(1.44,2.6);
+  \node[lbl] at (3.95,4.75) {Patch ảnh\\(độ phân giải gốc)};
+  \draw[arr] (img.east) -- (3.05,3.05);
+  % ---------------- MoonViT
+  \fill[aregyel,rounded corners=3pt] (5.2,0.6) rectangle (7.85,5.0);
+  \layerblk{5.4}{1.6}{0.42}{2.9}{ayel}{ViT Layer}
+  \layerblk{6.0}{1.6}{0.42}{2.9}{ayel}{ViT Layer}
+  \node at (6.78,3.05) {$\cdots$};
+  \layerblk{7.05}{1.6}{0.42}{2.9}{ayel}{ViT Layer}
+  \node[font=\footnotesize\bfseries] at (6.4,1.05) {MoonViT};
+  \lock{(7.62,4.78)}
+  \draw[arr] (4.75,3.05) -- (5.35,3.05);
+  % ---------------- projector
+  \layerblk{8.25}{2.0}{0.42}{2.1}{aorange}{Projector}
+  \lock{(8.55,4.45)}
+  \draw[arr] (7.75,3.05) -- (8.2,3.05);
+  % ---------------- token column
+  \foreach \i in {0,...,3} {\fill[abluef,draw=ablue,line width=0.45pt] (9.15,3.95-0.36*\i) rectangle ++(0.28,0.28);}
+  \foreach \i in {0,...,1} {\fill[apurplef,draw=apurple,line width=0.45pt] (9.15,2.15-0.36*\i) rectangle ++(0.28,0.28);}
+  \node[lbl] at (9.29,4.55) {Token};
+  \draw[arr] (8.85,3.05) -- (9.1,3.05);
+  \draw[arr] (prm.east) -- (9.29,0.85) -- (9.29,1.38);
+  % ---------------- Qwen2.5 decoder
+  \fill[aregblue,rounded corners=3pt] (9.75,0.6) rectangle (13.0,5.0);
+  \layerblk{9.95}{1.6}{0.42}{2.9}{ablue}{Decoder Layer}
+  \layerblk{10.55}{1.6}{0.42}{2.9}{ablue}{Decoder Layer}
+  \layerblk{11.15}{1.6}{0.42}{2.9}{ablue}{Decoder Layer}
+  \node at (11.93,3.05) {$\cdots$};
+  \layerblk{12.2}{1.6}{0.42}{2.9}{ablue}{Decoder Layer}
+  \foreach \xx in {10.2,10.8,11.4} {\draw[trn] (\xx,5.12) -- (\xx,4.74);}
+  \node[pbox=aorange,font=\scriptsize\bfseries,minimum width=1.6cm,inner sep=1.5pt] at (10.8,5.3) {LoRA};
+  \node[font=\footnotesize\bfseries] at (11.4,1.05) {Qwen2.5 (36 lớp)};
+  \lock{(12.78,4.78)}
+  \draw[arr] (9.5,3.05) -- (9.9,3.05);
+  % ---------------- decoding modes
+  \draw[stage] (13.45,0.25) rectangle (17.75,4.75);
+  \node[tab] at (13.45,4.75) {Ba chế độ giải mã một box};
+  \draw[arr] (12.9,3.05) -- (13.45,3.05);
+  % slow: autoregressive chain
+  \node[font=\scriptsize\bfseries,anchor=west] at (13.55,3.95) {Slow};
+  \foreach \t [count=\i] in {[,$x_1$,$y_1$,$x_2$,$y_2$,]} {\node[tk=aorange] (s\i) at (14.32+0.5*\i,3.95) {\t};}
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,5} {\draw[-{Latex[length=1mm]},black!60,line width=0.4pt] (s\i.north) to[bend left=55] (s\j.north);}
+  \node[lbl] at (15.6,3.45) {6 lượt forward cho một box};
+  % fast: one forward
+  \node[font=\scriptsize\bfseries,anchor=west] at (13.55,2.4) {Fast};
+  \foreach \t [count=\i] in {[,$x_1$,$y_1$,$x_2$,$y_2$,]} {\node[tk=agreen] (f\i) at (14.32+0.5*\i,2.4) {\t};}
+  \draw[decorate,decoration={brace,amplitude=2.5pt},black!70] (f1.north west) ++(0,0.06) -- ($(f6.north east)+(0,0.06)$);
+  \node[lbl] at (15.6,1.9) {1 lượt forward cho cả box};
+  % hybrid
+  \node[font=\scriptsize\bfseries,anchor=west] at (13.55,1.05) {Hybrid};
+  \foreach \t/\c [count=\i] in {[/agreen,$x_1$/ared,$y_1$/aorange,$x_2$/aorange,$y_2$/aorange,]/aorange} {\node[tk=\c] (h\i) at (14.32+0.5*\i,1.05) {\t};}
+  \node[lbl] at (15.6,0.55) {đỏ: lưỡng lự; cam: giải mã NTP};
+  % ---------------- output (real)
+  \node[inner sep=0,draw=black!35] (out) at (18.85,3.05) {\includegraphics[height=3.0cm]{figs/real/out_slow.png}};
+  \node[font=\small\bfseries] at (18.85,4.95) {Đầu ra};
+  \node[lbl] at (18.85,1.2) {Box dự đoán\\(slow, ảnh khác)};
+  \draw[arr] (17.75,3.05) -- (out.west);
+\end{tikzpicture}

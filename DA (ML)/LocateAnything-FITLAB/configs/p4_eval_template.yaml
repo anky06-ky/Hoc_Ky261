@@ -1,0 +1,45 @@
+# Test-split eval of a P4 adapter (D's eval schema). The rex_internal test split is the
+# `dev` subset, so these numbers sit next to P1-P3. Set the env vars, then:
+#   P4_RUN_DIR=runs/<host>/<YYYYMMDD-HHMM>_p4_row SEED=0 scripts/run_eval.sh configs/p4_eval_template.yaml
+# The adapter is merged into the fp16 LM at load (la.model.load_model(adapter_dir=...)).
+job: p4_eval
+phase: P4
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: ${P4_RUN_DIR}/train/seed${SEED}/best_adapter
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, HierText, DocLayNet, COCO]
+  subset: dev
+  limit: null
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [fast, hybrid, slow]
+  seeds: [0, 1, 2, 3, 4]
+  greedy: true
+  passes: 1
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+decoding:
+  variants:
+    - {name: stock, modes: null, generation_overrides: {}, loop: stock, penalty: null, verify: null}
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 11.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null

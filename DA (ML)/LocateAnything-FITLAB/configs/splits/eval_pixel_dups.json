@@ -1,0 +1,49 @@
+{
+ "note": "Official train images whose pixels equal a Rex eval image under another file name (bytes differ: re-encoded, so image_content_hash misses them). Found 2026-10-29 by a 64x128 grayscale nearest-neighbour search over all Rex eval x official images, confirmed at full resolution (same size, mean abs diff 0). Dropped as eval leaks by la.data.official.eval_overlap_keys and scripts/c3_extract.py eval_stems.",
+ "SROIE": [
+  "X51005453729",
+  "X51005568881",
+  "X51006008091",
+  "X51006008095",
+  "X51006328913",
+  "X51006329399",
+  "X51006332575",
+  "X51007135247"
+ ],
+ "pairs": {
+  "SROIE": [
+   [
+    "sroie/X51006328937.jpg",
+    "official:X51006329399"
+   ],
+   [
+    "sroie/X51006328967.jpg",
+    "official:X51006332575"
+   ],
+   [
+    "sroie/X51006329388.jpg",
+    "official:X51006328913"
+   ],
+   [
+    "sroie/X51006401853.jpg",
+    "official:X51007135247"
+   ],
+   [
+    "sroie/X51009008091.jpg",
+    "official:X51006008091"
+   ],
+   [
+    "sroie/X51009008095.jpg",
+    "official:X51006008095"
+   ],
+   [
+    "sroie/X51009453729.jpg",
+    "official:X51005453729"
+   ],
+   [
+    "sroie/X51009568881.jpg",
+    "official:X51005568881"
+   ]
+  ]
+ }
+}

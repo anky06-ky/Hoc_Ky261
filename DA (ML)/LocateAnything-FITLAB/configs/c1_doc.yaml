@@ -1,0 +1,90 @@
+# C1 Box-GRPO, first gate: group-relative RL on the FAST (parallel block) policy for documents.
+# Rollouts: G=4 fast-mode samples per image (temperature 0.7, top-p 0.9, LoRA active);
+# rewards: Hungarian-matched per-box credit + duplicate / Frankenbox penalties, sequence
+# F1@mIoU; per-box advantages go to the block that emitted the box (la.train.grpo).
+# Short run: 300 official-train images (SROIE/HierText/DocLayNet + 20% COCO), one pass,
+# 4 images per update -> 75 optimizer steps; held-out fast + hybrid F1 and fallback rate
+# every 25 steps (and at step 0 as the baseline).
+#
+# Before the first run (CPU, once; shared with C2): official_train split files
+#   python scripts/build_subsets.py --skip-subsets --splits official_train \
+#       --datasets SROIE HierText DocLayNet COCO
+# Then:
+#   python scripts/train_grpo.py --config configs/c1_doc.yaml --estimate
+#   scripts/run_grpo.sh configs/c1_doc.yaml --smoke        # timings, VRAM, step-0 checks
+#   scripts/run_grpo.sh configs/c1_doc.yaml [--yes]
+job: c1_doc
+phase: C1
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16                   # never bfloat16 (Turing)
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: false, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  source: official_train           # eval images dropped by la.data.splits (file stem / page hash)
+  datasets: {SROIE: 1.0, HierText: 1.0, DocLayNet: 1.0, COCO: 0.75}   # COCO 20% (replay)
+  split_seed: 0
+  heldout_frac: 0.15
+  max_train_samples: 300
+  heldout_gen_subset: 30           # held-out images for fast/hybrid generation F1
+  heldout_loss_samples: 1          # unused by C1 (kept for the shared data loader)
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+train:
+  seed: 0                          # one seed for the gate; >= 3 seeds before reporting
+  epochs: 1
+  lora: {r: 16, alpha: 32, dropout: 0.0,
+         targets: [self_attn.q_proj, self_attn.k_proj, self_attn.v_proj, self_attn.o_proj,
+                   mlp.gate_proj, mlp.up_proj, mlp.down_proj],
+         backend: auto}
+  optim: {lr: 2.0e-5, weight_decay: 0.0, betas: [0.9, 0.999], eps: 1.0e-8,
+          warmup_frac: 0.0, schedule: constant}
+  max_grad_norm: 1.0
+  logprob_chunk: 512
+  grad_checkpointing: true
+  amp: fp16
+  grpo:
+    group_size: 4
+    rollout_policy: sampled        # sampled = true per-row samples; stock = stock fast decoding
+    temperature: 0.7
+    top_p: 0.9
+    repetition_penalty: 1.0        # 1.0 keeps the update on-policy (paper eval uses 1.1)
+    max_new_tokens: 4096
+    beta_box: 1.0
+    std_normalize: true
+    adv_eps: 1.0e-4
+    clip: 0.2
+    clip_high: 0.28
+    kl_beta: 0.02                  # k3 KL to the base model (LoRA off); 0 skips the ref forward
+    ppo_epochs: 1
+    images_per_step: 4
+    max_blocks_per_rollout: 96
+    max_seq_len: 8192
+    count_fallback: true
+  reward:
+    label_mode: class              # detection / layout: same normalized category
+    ocr_label_mode: agnostic       # OCR: geometry only, transcription via text_weight
+    match_thr: 0.5
+    box_credit: soft_f1
+    seq_metric: f1_miou
+    dup_iou: 0.5
+    dup_penalty: 0.5
+    franken_iou: 0.5
+    franken_penalty: 0.5
+    fp_penalty: 0.1
+    text_weight: 0.25
+    malformed_penalty: 0.5
+    no_end_penalty: 0.1
+    fallback_cost: 0.1
+  eval:
+    every_steps: 25
+    at_start: true
+    gen_modes: [fast, hybrid]
+    gen_greedy: true
+    gen_seeds: []
+    monitor_mode: fast
+  checkpoint: {dir: "/var/tmp/${USER}/la/ckpt", every_steps: 25, keep_last: 2}
+  resume: true
+runtime: {device: cuda, min_free_vram_gb: 14.0, wait_free_vram_max_min: 60}

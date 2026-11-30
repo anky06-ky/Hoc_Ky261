@@ -1,0 +1,31 @@
+# dataset: Dense200
+# tier: mini
+# n: 20
+# seed: 0
+# n_strata: 4
+# strata_edges_n_gt: 7-42 42-70 70-127 127-461
+# jsonl: Dense200/_annotations/box_eval/Dense200.jsonl
+# jsonl_sha256: c10545c598fbd14f757fc55953bdf5de3acd692f755a2df9fb626641ad840ba6
+# rex_revision: daff862ba483f56ccaba9af5a12e118a9372ede8
+# rule: data.md §4.1 stratified sha256 hash; mini is a prefix of dev per stratum
+# generated_by: scripts/build_subsets.py
+dense200/sa_531.jpg
+dense200/WeChatfb1f39d0f26adc3175a41210e06b4706.jpg
+dense200/WechatIMG1564.jpeg
+dense200/WeChatb6054421243be9dd010cc93471e96e48.jpg
+dense200/Tubes_Capped_TubesECZYfC8WsAA0ZLm.jpg
+dense200/steel beams.png
+dense200/Animals_Baby_Tilapia_Fingerlings2-1x.jpg
+dense200/WeChat44af8a03732a70bbbd1c555c1c8056b8.jpg
+dense200/pills.jpeg
+dense200/sa_10665.jpg
+dense200/agriculture_Wheat_Seedskamut-12-sdfg.jpg
+dense200/WeChat844cc09e5272cd3290e0f51eb431446c.jpg
+dense200/WechatIMG1541.jpeg
+dense200/WeChatddd1cb6741fbc19c73392f6c61857ece.jpg
+dense200/Logs_and_Lumber_Bamboo_Sticks76pcyf9chcz11.jpg
+dense200/gemstone.jpeg
+dense200/3705235.jpeg
+dense200/image_via_parking_industry.jpeg
+dense200/Medical_Biology_Small_Tubes_In_Boxbiskut_arabsuji_1675955950_a9fbf58c.jpg
+dense200/Metal_Products_White_Bars20201212-193648-jpg-500x500.jpg

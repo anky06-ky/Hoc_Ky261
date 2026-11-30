@@ -1,0 +1,14 @@
+# Moi truong ao Python (tao lai bang pip install)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Thu muc .git cua 2 repo con (Mayhoc, LocateAnything-FITLAB) - doi ten tam khi up
+.git_nested_tmp/
+
+# Rac he dieu hanh
+.DS_Store
+Thumbs.db
+desktop.ini

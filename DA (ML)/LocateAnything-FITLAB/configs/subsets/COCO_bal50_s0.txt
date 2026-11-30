@@ -1,0 +1,61 @@
+# dataset: COCO
+# tier: bal
+# n: 50
+# seed: 0
+# n_strata: 4
+# strata_edges_n_gt: 1-2 2-4 4-10 10-63
+# jsonl: COCO/_annotations/box_eval/COCO.jsonl
+# jsonl_sha256: 29950dcff149b6cc21abdee001bbd54af7c18d77bc641f8a3f23a93d8d797f34
+# rex_revision: daff862ba483f56ccaba9af5a12e118a9372ede8
+# rule: data.md §4.1 stratified sha256 hash; mini is a prefix of dev per stratum
+# generated_by: scripts/build_subsets.py
+coco/val2017/000000331317.jpg
+coco/val2017/000000263425.jpg
+coco/val2017/000000563758.jpg
+coco/val2017/000000343315.jpg
+coco/val2017/000000071756.jpg
+coco/val2017/000000451090.jpg
+coco/val2017/000000350019.jpg
+coco/val2017/000000106330.jpg
+coco/val2017/000000194506.jpg
+coco/val2017/000000110721.jpg
+coco/val2017/000000392818.jpg
+coco/val2017/000000148707.jpg
+coco/val2017/000000491613.jpg
+coco/val2017/000000411953.jpg
+coco/val2017/000000473821.jpg
+coco/val2017/000000573626.jpg
+coco/val2017/000000299887.jpg
+coco/val2017/000000262440.jpg
+coco/val2017/000000378244.jpg
+coco/val2017/000000100582.jpg
+coco/val2017/000000282296.jpg
+coco/val2017/000000560011.jpg
+coco/val2017/000000177893.jpg
+coco/val2017/000000472298.jpg
+coco/val2017/000000463037.jpg
+coco/val2017/000000229216.jpg
+coco/val2017/000000546717.jpg
+coco/val2017/000000414034.jpg
+coco/val2017/000000178744.jpg
+coco/val2017/000000419601.jpg
+coco/val2017/000000092416.jpg
+coco/val2017/000000166478.jpg
+coco/val2017/000000112298.jpg
+coco/val2017/000000551350.jpg
+coco/val2017/000000098716.jpg
+coco/val2017/000000446651.jpg
+coco/val2017/000000224724.jpg
+coco/val2017/000000357748.jpg
+coco/val2017/000000479030.jpg
+coco/val2017/000000219271.jpg
+coco/val2017/000000374052.jpg
+coco/val2017/000000074092.jpg
+coco/val2017/000000374545.jpg
+coco/val2017/000000245311.jpg
+coco/val2017/000000383842.jpg
+coco/val2017/000000249786.jpg
+coco/val2017/000000308587.jpg
+coco/val2017/000000474293.jpg
+coco/val2017/000000364884.jpg
+coco/val2017/000000341469.jpg

@@ -1,0 +1,61 @@
+# dataset: Dense200
+# tier: dev
+# n: 50
+# seed: 0
+# n_strata: 4
+# strata_edges_n_gt: 7-42 42-70 70-127 127-461
+# jsonl: Dense200/_annotations/box_eval/Dense200.jsonl
+# jsonl_sha256: c10545c598fbd14f757fc55953bdf5de3acd692f755a2df9fb626641ad840ba6
+# rex_revision: daff862ba483f56ccaba9af5a12e118a9372ede8
+# rule: data.md §4.1 stratified sha256 hash; mini is a prefix of dev per stratum
+# generated_by: scripts/build_subsets.py
+dense200/sa_531.jpg
+dense200/WeChatfb1f39d0f26adc3175a41210e06b4706.jpg
+dense200/WechatIMG1564.jpeg
+dense200/WeChatb6054421243be9dd010cc93471e96e48.jpg
+dense200/Tubes_Capped_TubesECZYfC8WsAA0ZLm.jpg
+dense200/企业微信截图_82e913a6-69c3-4813-8d60-562f9c83e8c6.png
+dense200/Animals_Baby_Tilapia_Fingerlings452.jpg
+dense200/Misc_Raw_Diamondstiffany-co-debuts-true-cut-diamond-source-initiative-1-835x557.jpg
+dense200/Misc_Ground_Screwsclose-up-polyvinyl-black-chloride-pipes-2022-12-07-01-21-19-utc-1024x682.jpg
+dense200/industry-3262814_1920.jpg
+dense200/Metal_Products_bars_rebarsAcero-1060-iirsacero_Mesa-de-trabajo-1.jpg
+dense200/agriculture_Chrysanthemumsdat-trong-rau-loai-nao-tot.jpg
+dense200/WeChata10feb3317056d89eec65dfa4b6c2fc1.jpg
+dense200/steel beams.png
+dense200/Animals_Baby_Tilapia_Fingerlings2-1x.jpg
+dense200/WeChat44af8a03732a70bbbd1c555c1c8056b8.jpg
+dense200/pills.jpeg
+dense200/sa_10665.jpg
+dense200/pond-2393988_1920.jpg
+dense200/Elators.png
+dense200/Misc_Emeraldsil_500x500.3958208508_afa6.jpg
+dense200/WeChat71c1d7418a078816511258194013a814.jpg
+dense200/鎴睆2023-10-27 20.36.42.png
+dense200/WeChatf2739ce84bd8d8961aa90c6cfa5d0f1b.jpg
+dense200/depositphotos_231238914-stock-photo-wide-selection-of-potato-chips.jpeg
+dense200/WechatIMG1544.jpeg
+dense200/agriculture_Wheat_Seedskamut-12-sdfg.jpg
+dense200/WeChat844cc09e5272cd3290e0f51eb431446c.jpg
+dense200/WechatIMG1541.jpeg
+dense200/WeChatddd1cb6741fbc19c73392f6c61857ece.jpg
+dense200/Logs_and_Lumber_Bamboo_Sticks76pcyf9chcz11.jpg
+dense200/agriculture_Wheat_Seeds7286e809303551b3a1e45cb10bda4392-768x576.jpg
+dense200/agriculture_Cherriescerises-1.jpg
+dense200/P_ship.jpeg
+dense200/oranges-1117644_1280.jpg
+dense200/Animals_Baby_Tilapia_Fingerlingsb392771352.2.jpg
+dense200/Metal_Products_White_Barszelezne-palice-avtomatno-jeklo-11smn30-37-c-en10278h9-slika-5821084.jpg
+dense200/Misc_PearlsGemas-de-media-perla-de-marfil-2000-de-3mm-Cuentas-planas-puntas-de-Arte-de-u.jpg
+dense200/gemstone.jpeg
+dense200/3705235.jpeg
+dense200/image_via_parking_industry.jpeg
+dense200/Medical_Biology_Small_Tubes_In_Boxbiskut_arabsuji_1675955950_a9fbf58c.jpg
+dense200/Metal_Products_White_Bars20201212-193648-jpg-500x500.jpg
+dense200/agriculture_Mung_Bean_Seeds1306409763495.jpg
+dense200/Misc_Bricksf1ac4d1ef9afb2e61615c56b838e088e_t.jpeg
+dense200/agriculture_Wheat_Seedswheat-black-point-2015-F4.jpg
+dense200/P_sheep.jpeg
+dense200/Haemolysis streptococcus sepsis BA410 obj. BFF 40X Moticam 2500.jpg
+dense200/Logs_and_Lumber_Bamboo_SticksPicture22.png
+dense200/grocerystorebeers.jpeg

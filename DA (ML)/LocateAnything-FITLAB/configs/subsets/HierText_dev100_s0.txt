@@ -1,0 +1,111 @@
+# dataset: HierText
+# tier: dev
+# n: 100
+# seed: 0
+# n_strata: 4
+# strata_edges_n_gt: 1-25 25-35 35-53 53-545
+# jsonl: HierText/_annotations/box_eval/HierText.jsonl
+# jsonl_sha256: 1ced2c6f2e6fbdc0e5c86af7399af26bea461145a2dea02be0a3a8cb3c73a985
+# rex_revision: daff862ba483f56ccaba9af5a12e118a9372ede8
+# rule: data.md §4.1 stratified sha256 hash; mini is a prefix of dev per stratum
+# generated_by: scripts/build_subsets.py
+hiertext/4e908f4005bb5f93.jpg
+hiertext/c50691445d143804.jpg
+hiertext/6cc23a79f96770ee.jpg
+hiertext/deb34418011fa1a1.jpg
+hiertext/538db2c4f5d3ecc3.jpg
+hiertext/2f7d3e327ab79870.jpg
+hiertext/8a40ef856f3386fb.jpg
+hiertext/8dc9ebd49398cf85.jpg
+hiertext/b32ddfd4467dec68.jpg
+hiertext/2ad2309f1075afc5.jpg
+hiertext/07bdf382a526b825.jpg
+hiertext/a64f08dc9658945f.jpg
+hiertext/52582260dcdb3e38.jpg
+hiertext/5bc3e40142a4cb9f.jpg
+hiertext/f4711b48d0b52640.jpg
+hiertext/b238f010b21c9031.jpg
+hiertext/7ac7710fb543ed75.jpg
+hiertext/8b25b7f33f759ca8.jpg
+hiertext/f28ce6960805a9f2.jpg
+hiertext/74932477daedee92.jpg
+hiertext/e8e15eafc5a36a04.jpg
+hiertext/14e6a0a3d2866128.jpg
+hiertext/e58977951c820e11.jpg
+hiertext/2a31c7936f9d0ac6.jpg
+hiertext/339d4c060994fc9b.jpg
+hiertext/2d883a084e974a9a.jpg
+hiertext/550dc5219858d28e.jpg
+hiertext/1a1f020897bc19e6.jpg
+hiertext/66f8641708e86eab.jpg
+hiertext/9a314ecaef479862.jpg
+hiertext/5e07618a2ff3702e.jpg
+hiertext/ddb15f985f5167e7.jpg
+hiertext/f4305c5610ff670f.jpg
+hiertext/196e718f151d3ac4.jpg
+hiertext/3e9c2bb1694a2b73.jpg
+hiertext/a13413c321f8d129.jpg
+hiertext/21f2adfc9cfa6755.jpg
+hiertext/b71a826ae84dd174.jpg
+hiertext/b8b0768a16e3c1a1.jpg
+hiertext/d36f016bd891eadb.jpg
+hiertext/fbbe85e2a216ec46.jpg
+hiertext/ecce4b5f78aa68a6.jpg
+hiertext/e4ad54312ed491bb.jpg
+hiertext/a2364c31de73114d.jpg
+hiertext/6404e4604e29867d.jpg
+hiertext/fcf925f0e2ef6198.jpg
+hiertext/61d6772a500669b5.jpg
+hiertext/78d66800391efee9.jpg
+hiertext/b0ee7ca0acef7da6.jpg
+hiertext/8f35f982d5ad579a.jpg
+hiertext/454e274408faab03.jpg
+hiertext/773068576ad46677.jpg
+hiertext/537379049fbd93cb.jpg
+hiertext/d6ce61e36db1fc02.jpg
+hiertext/13160f4632e4206e.jpg
+hiertext/4abd481dd8a688a4.jpg
+hiertext/e41daced08594de0.jpg
+hiertext/fff21410301b0683.jpg
+hiertext/c410e05a11051e37.jpg
+hiertext/6f6862d9af55f5e3.jpg
+hiertext/3c5876032c521546.jpg
+hiertext/291e9c3df3a9ffb5.jpg
+hiertext/0569d065055bafb6.jpg
+hiertext/4f77bb51199621ff.jpg
+hiertext/755525a0555db9bd.jpg
+hiertext/8fef6bc3b9723d7a.jpg
+hiertext/3ec01b023cecfdcc.jpg
+hiertext/65b68056283012d7.jpg
+hiertext/4b9f8e4e94f7fa6d.jpg
+hiertext/4d636d5a21929cca.jpg
+hiertext/0d3857a0d477f0b3.jpg
+hiertext/ade2bfafc278ab83.jpg
+hiertext/5da72eee228af6b1.jpg
+hiertext/b53eff5d68b89a73.jpg
+hiertext/f4465845ebc16fd7.jpg
+hiertext/5068ea7d16e8af53.jpg
+hiertext/7a77d5103b9d7173.jpg
+hiertext/94c5e035a47c9765.jpg
+hiertext/80b3bcf63ba0bd0c.jpg
+hiertext/dc19a8b3c3dea998.jpg
+hiertext/7d5f25d3c7f2eefa.jpg
+hiertext/c1b200d372cbd970.jpg
+hiertext/dca3f995ed5c49ad.jpg
+hiertext/ac6ac7a12e0d28d6.jpg
+hiertext/184a4fa1dbd30187.jpg
+hiertext/f0d5be7b423bd666.jpg
+hiertext/aa0a45c109d380df.jpg
+hiertext/ed2093e7d0cf04e7.jpg
+hiertext/70e72f4c3a781c81.jpg
+hiertext/5ca2a6d36c8998a5.jpg
+hiertext/df0ae5533e788a57.jpg
+hiertext/b34bb19090e19e61.jpg
+hiertext/df3e787e79f6226b.jpg
+hiertext/da129dd314fd3a55.jpg
+hiertext/6307e927c5e34c69.jpg
+hiertext/02987cea050eb5a2.jpg
+hiertext/75688de8882f42fa.jpg
+hiertext/0532d7adab8961c4.jpg
+hiertext/992966bb8f545ecb.jpg
+hiertext/f5ef2832a8495f91.jpg

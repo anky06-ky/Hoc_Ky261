@@ -1,0 +1,11 @@
+# Small packages, safe to install directly from PyPI (no torch dependency).
+numpy==1.25.0
+opencv-python-headless==4.11.0.86
+transformers==4.57.1
+Pillow==11.1.0
+decord==0.6.0
+lmdb==1.7.5
+pyyaml
+pytest
+# P4 official-train parquet sources only (la.data.official, imported lazily); ~40 MB wheel.
+pyarrow

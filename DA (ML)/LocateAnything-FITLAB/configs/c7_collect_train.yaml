@@ -1,0 +1,50 @@
+# C7 training data: counterfactual collection on the rex_internal TRAIN split (disjoint from
+# mini/dev/heldout). Behaviour = epsilon-random (eps 0.3) around stock hybrid so the logged
+# propensities support IPS/DR; full counterfactuals on 50% of blocks to bound the GPU cost.
+# DAgger refresh: set behaviour to {kind: epsilon, epsilon: 0.1, base: {kind: mlp, path: ...}}
+# and give the run a new job name. Run --estimate first; long job -> tmux.
+job: c7_collect_train
+phase: P3
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, HierText, DocLayNet, Dense200, COCO]
+  subset: train
+  limit: 40
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [hybrid]                 # drafting is MTP; the label does not change the draft
+  seeds: [0]
+  greedy: true
+  passes: 1
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 11.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null
+c7:
+  collect:
+    behaviour: {kind: epsilon, epsilon: 0.3, base: {kind: stock_hybrid}}
+    actions: [accept, verify_k0, verify_k1, verify_k2, verify_tau, redecode]
+    cf_fraction: 0.5
+    verify: {tau: 0.9, kmax: 8, point_k: 1, verify_text: true, accept_rule: speculative}
+    store_features: true

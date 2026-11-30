@@ -1,0 +1,79 @@
+# C7 controllers vs stock on mini (GPU, via scripts/c7_eval.py; same runner and metrics as
+# scripts/eval.py). Variants named under c7.controllers are built as ControlledDecoder; the
+# rest are ordinary variants. `loop: stock` on controlled variants is only a placeholder for
+# la.config validation. Grid points of the threshold policy are just more entries.
+# c7_learned needs a trained policy: python scripts/c7_train.py ... --out runs/.../c7_train
+job: c7_eval_mini
+phase: P3
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, HierText, DocLayNet, Dense200, COCO]
+  subset: mini
+  limit: null
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [fast, hybrid, slow]
+  seeds: [0, 1, 2]
+  greedy: true
+  passes: 1
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+decoding:
+  variants:
+    - name: stock                       # stock fast / hybrid / slow
+      loop: stock
+    - name: c7_stock_hybrid             # controller with stock params: must equal stock hybrid
+      modes: [hybrid]
+      loop: stock
+    - name: c7_thr_p95_s40_verify       # a threshold grid point: stricter trigger, verify instead of AR
+      modes: [hybrid]
+      loop: stock
+    - name: c7_thr_text_loop            # stock box rule + text verify on low confidence / loops
+      modes: [hybrid]
+      loop: stock
+    # - name: c7_learned                # uncomment once a policy is trained
+    #   modes: [hybrid]
+    #   loop: stock
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 11.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null
+c7:
+  controllers:
+    c7_stock_hybrid:
+      policy: {kind: stock_hybrid}
+    c7_thr_p95_s40_verify:
+      policy:
+        kind: threshold
+        params:
+          default: {prob_thr: 0.95, spread_thr: 40, on_trigger: verify_tau}
+      verify: {tau: 0.9, kmax: 8, point_k: 1, verify_text: true, accept_rule: speculative}
+    c7_thr_text_loop:
+      policy:
+        kind: threshold
+        params:
+          default: {}
+          ref_object: {min_top1: 0.6, loop_ngram: 3, on_trigger: verify_k0}
+      verify: {tau: 0.9, kmax: 8, point_k: 1, verify_text: true, accept_rule: speculative}
+    # c7_learned:
+    #   policy: {kind: mlp, path: runs/HOST/DIR_c7_train/policy.pt}
+    #   verify: {tau: 0.9, kmax: 8, point_k: 1, verify_text: true, accept_rule: speculative}

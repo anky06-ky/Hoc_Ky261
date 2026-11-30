@@ -1,0 +1,81 @@
+# C2 main: self-distillation of the AR (slow) stream into the MTP stream on documents/OCR.
+# Targets = the model's own slow-mode answers (scripts/c2_pseudolabel.py, greedy), i.e.
+# sequence-level KD: L = L_ntp + w * L_mtp on pseudo answers; 20% of the pool is COCO with
+# GT targets (replay against forgetting); held-out loss and generation eval use GT.
+# C2's effect = c2_ocr minus c2_ocr_gt (GT targets on the same images, schedule and seeds,
+# paired by seed), not c2_ocr minus the stock model: in-domain LoRA alone moves fast mode too.
+#
+# Before the first run (CPU, once): official_train split files, then pseudo labels (GPU):
+#   python scripts/build_subsets.py --skip-subsets --splits official_train \
+#       --datasets SROIE HierText DocLayNet COCO
+#   python scripts/c2_pseudolabel.py --config configs/c2_ocr.yaml --estimate
+#   python scripts/c2_pseudolabel.py --config configs/c2_ocr.yaml        # resumes; exit 0 + <jsonl>.done when finished
+#   scripts/run_train.sh configs/c2_ocr.yaml                             # and configs/c2_ocr_gt.yaml (control)
+# Training refuses the pseudo-label file without a matching <jsonl>.done, below min_coverage,
+# or when it changed since the run started (la.train.distill.wrap_builder).
+job: c2_ocr
+phase: P4
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: false, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  source: official_train           # eval images dropped by la.data.splits (file stem / page hash)
+  # Mixture proportions over max_train_samples: 1 : 1 : 1 : 0.75 -> COCO 20% (replay).
+  # With 1000: SROIE 267, HierText 267, DocLayNet 266, COCO 200 (SROIE official has 626).
+  datasets: {SROIE: 1.0, HierText: 1.0, DocLayNet: 1.0, COCO: 0.75}
+  split_seed: 0
+  heldout_frac: 0.15
+  max_train_samples: 1000
+  heldout_gen_subset: 40
+  heldout_loss_samples: 100
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+train:
+  seeds: [0, 1, 2]                 # >= 3 seeds per arm, the same in every C2 arm (paired difference)
+  epochs: 8
+  box_order: original              # GT targets only (COCO replay, mix); pseudo answers keep model order
+  row_order: {tau: 0.5, min_overlap: 0.5, point_tol_bins: 10}
+  lora: {r: 16, alpha: 32, dropout: 0.05,
+         targets: [self_attn.q_proj, self_attn.k_proj, self_attn.v_proj, self_attn.o_proj,
+                   mlp.gate_proj, mlp.up_proj, mlp.down_proj],
+         backend: auto}
+  optim: {lr: 1.0e-4, weight_decay: 0.0, betas: [0.9, 0.999], eps: 1.0e-8,
+          warmup_frac: 0.05, schedule: cosine}
+  grad_accum: 16
+  max_grad_norm: 1.0
+  max_seq_len: 8192
+  max_blocks_per_sample: 64
+  mtp_loss_weight: 1.0
+  ce_chunk: 512
+  grad_checkpointing: true
+  amp: fp16
+  cache_vit_features: false
+  end_style: im_end
+  eval:
+    loss_every_epochs: 1
+    gen_every_epochs: 2
+    gen_modes: [fast, hybrid]      # C2 targets the parallel stream: watch fast, keep hybrid
+    gen_greedy: true
+    gen_seeds: []
+  early_stopping: {monitor: heldout_compat_f1_miou, mode: max, patience_evals: 2, min_delta: 0.002}
+  checkpoint: {dir: "/var/tmp/${USER}/la/ckpt", keep_last: 2, keep_best: true, every_epochs: 1}
+  resume: true
+  distill:
+    source: pseudo                 # gt | pseudo | mix (the control c2_ocr_gt: gt)
+    pseudo_path: "${SHARED}/cache/c2/pseudo_ocr_v1.jsonl"
+    mix_gt_frac: 0.0               # source mix: P(GT target) per sample and epoch
+    gt_datasets: [COCO]            # replay keeps GT targets
+    pick: random                   # several answers per image (greedy + samples): pick one per epoch
+    missing: drop                  # no valid pseudo label -> dropped (epochs.jsonl distill_counts.dropped_no_pseudo)
+    restrict_to_pseudo: true       # same images in every C2 arm: no valid pseudo label -> dropped, GT targets too
+    allow_partial: false           # require <pseudo_path>.done matching the file (labelling finished)
+    min_coverage: 0.95             # train keys outside gt_datasets with a valid label, else refuse to train
+    kl_weight: 0.0
+    kl_tau: 1.0
+    kl_kinds: [box, ref]
+    kl_chunk: 256
+runtime: {device: cuda, min_free_vram_gb: 14.0, wait_free_vram_max_min: 60}

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocateAnything · demo trực tiếp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f5f6f8; --panel: #fff; --ink: #1c2230; --ink-2: #4a5263; --muted: #7a8293; --line: #dfe2e8; --soft: #eceef2;
+  --fast: #14996b; --hybrid: #2a78d6; --slow: #d9571f; --ok: #2a78d6; --bad: #eb6834; --gt: #1c2230;
+  --tok-ref: #8a5a00; --tok-box: #2a78d6; --tok-num: #14996b;
+  --f-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg: #12151b; --panel: #1a1e26; --ink: #e7eaf0; --ink-2: #b4bac6; --muted: #8890a0;
+    --line: #2c323d; --soft: #222731; --fast: #2fc48d; --hybrid: #4d93e8; --slow: #f07d47; --ok: #4d93e8; --bad: #f07d47;
+    --gt: #e7eaf0; --tok-ref: #e2b450; --tok-box: #6aa8f0; --tok-num: #4fd1a0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); padding: 22px max(16px, 3vw) 48px; }
+.wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { margin: 0; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.01em; }
+.eyebrow { font: 600 11.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.dot.ready { background: var(--fast); } .dot.loading { background: #eda100; } .dot.error { background: var(--bad); }
+.dot.busy { background: var(--hybrid); }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+.side { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 12px; }
+.side h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.thumbs button { padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); cursor: pointer; aspect-ratio: 1; overflow: hidden; position: relative; }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbs button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.thumbs span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; background: rgba(0,0,0,.55); color: #fff; padding: 1px 3px; text-align: left; white-space: nowrap; overflow: hidden; }
+.upload { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed var(--line); border-radius: 6px; padding: 12px; font-size: 13px; color: var(--ink-2); cursor: pointer; text-align: center; }
+.upload.drag { border-color: var(--hybrid); color: var(--ink); }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+select, input[type=text], input[type=number], textarea { font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; width: 100%; }
+textarea { font: 12.5px/1.45 var(--f-mono); resize: vertical; min-height: 64px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--bg); flex-wrap: wrap; }
+.seg button { font: 500 13px/1 var(--f-body); color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 7px 11px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.go { font: 600 15px var(--f-body); background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 11px 14px; cursor: pointer; width: 100%; }
+.go:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--hybrid); outline-offset: 2px; }
+.hint { font-size: 12px; color: var(--muted); }
+.main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panels { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); display: flex; flex-direction: column; min-width: 0; }
+.pane-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px 8px; flex-wrap: wrap; }
+.tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.tag i { width: 10px; height: 10px; border-radius: 3px; }
+.big { font: 600 20px/1 var(--f-mono); font-variant-numeric: tabular-nums; }
+.big small { font: 400 11px var(--f-body); color: var(--muted); margin-left: 3px; }
+.stage { background: var(--soft); position: relative; }
+.stage svg { display: block; width: 100%; height: auto; max-height: 72vh; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.stats div { padding: 7px 10px; display: flex; flex-direction: column; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
+.stats div:nth-child(3n) { border-right: 0; }
+.stats b { font: 600 14px/1.25 var(--f-mono); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 11px; color: var(--muted); }
+.raw { padding: 10px 12px; font: 12px/1.55 var(--f-mono); color: var(--ink-2); max-height: 160px; overflow: auto; word-break: break-all; }
+.raw .r { color: var(--tok-ref); } .raw .b { color: var(--tok-box); font-weight: 600; } .raw .n { color: var(--tok-num); }
+.wait { padding: 40px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+.spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--hybrid); border-radius: 50%; margin: 0 auto 10px; animation: sp 0.9s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.err { color: var(--bad); padding: 16px; font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); }
+.legend svg { width: 22px; height: 12px; vertical-align: -2px; margin-right: 4px; }
+.empty { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r); padding: 36px; text-align: center; color: var(--muted); }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 6px 9px; border-radius: 6px; max-width: 320px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="eyebrow">Đồ án · Tái hiện LocateAnything-3B · chạy trực tiếp</div>
+      <h1>LocateAnything-3B trên Quadro RTX 6000</h1>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="status">Đang kết nối…</span></div>
+  </div>
+
+  <div class="layout">
+    <aside class="side">
+      <div>
+        <h2>1 · Ảnh</h2>
+        <div class="thumbs" id="thumbs"></div>
+        <div style="height:8px"></div>
+        <label class="upload" id="drop" for="file">Tải ảnh của bạn lên (hoặc kéo thả, dán)</label>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <div>
+        <h2>2 · Yêu cầu</h2>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="f" for="task">Tác vụ
+            <select id="task">
+              <option value="ocr">Đọc chữ (OCR)</option>
+              <option value="detection">Phát hiện vật thể</option>
+              <option value="grounding">Tìm theo mô tả (1 vật)</option>
+              <option value="pointing">Chỉ điểm</option>
+            </select>
+          </label>
+          <label class="f" for="cats"><span id="cats-label">Loại chữ</span>
+            <input type="text" id="cats" value="text line">
+          </label>
+          <label class="f" for="prompt">Prompt gửi cho model (sửa được)
+            <textarea id="prompt"></textarea>
+          </label>
+        </div>
+      </div>
+      <div>
+        <h2>3 · Giải mã</h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="seg" id="mode" role="group" aria-label="Mode"></div>
+          <div class="row">
+            <label class="check" for="greedy"><input type="checkbox" id="greedy" checked> Greedy (tất định)</label>
+            <label class="check" for="gt"><input type="checkbox" id="gt"> Hiện nhãn gốc</label>
+          </div>
+          <label class="f" for="maxtok">Số token tối đa
+            <input type="number" id="maxtok" value="4096" min="64" max="8192" step="64">
+          </label>
+          <button class="go" id="go" type="button">Chạy</button>
+          <div class="hint">GPU dùng chung nên mỗi lúc chỉ chạy một yêu cầu. Chế độ slow trên ảnh nhiều chữ có thể mất 1–2 phút.</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="legend">
+        <span><svg viewBox="0 0 22 12"><rect x="1" y="1" width="20" height="10" fill="none" stroke="var(--ok)" stroke-width="2"/></svg>box model sinh ra (khớp nhãn gốc nếu có)</span>
+        <span><svg viewBox="0 0 22 12"><rect x="1" y="1" width="20" height="10" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 2"/></svg>không khớp nhãn gốc</span>
+        <span><svg viewBox="0 0 22 12"><rect x="1" y="1" width="20" height="10" fill="none" stroke="var(--gt)" stroke-width="1" stroke-dasharray="2 2"/></svg>nhãn gốc</span>
+      </div>
+      <div class="panels" id="panels"><div class="empty">Chọn ảnh, chọn mode rồi bấm <b>Chạy</b>. Kết quả của từng mode hiện ở đây.</div></div>
+    </main>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+// works with or without a trailing slash behind the workspace proxy (/proxy/PORT/)
+const B = location.pathname.endsWith('/') ? '' : (location.pathname.split('/').pop() || '') + '/';
+const NS = 'http://www.w3.org/2000/svg';
+const MODES = ['fast', 'hybrid', 'slow'];
+const SUB = { fast: 'MTP · 6 token/forward', hybrid: 'MTP, quay về AR khi lưỡng lự', slow: 'AR · 1 token/forward' };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let presets = [], cur = { preset: null, src: null, wh: null, gt: null, dataUrl: null }, mode = 'all', ready = false, running = false;
+const results = {};
+
+// ---------- status
+async function poll() {
+  try {
+    const s = await (await fetch(B + 'status')).json();
+    ready = s.status === 'ready';
+    $('#dot').className = 'dot ' + (s.busy || running ? 'busy' : s.status);
+    $('#status').textContent = (s.busy && !running ? 'Đang bận chạy yêu cầu khác · ' : '') + s.detail;
+  } catch (e) { ready = false; $('#dot').className = 'dot error'; $('#status').textContent = 'Mất kết nối tới server'; }
+  $('#go').disabled = !ready || running || !(cur.preset || cur.dataUrl);
+}
+setInterval(poll, 3000); poll();
+
+// ---------- prompt
+const PREFIX = {
+  ocr: (c) => 'Detect all the text in box format.' + c.join(', ') + '.',
+  detection: (c) => 'Locate all the instances that matches the following description: ' + c.join('</c>') + '.',
+  grounding: (c) => 'Locate a single instance that matches the following description: ' + c.join(', ') + '.',
+  pointing: (c) => 'Point to: ' + c.join(', ') + '.',
+};
+const CATS_LABEL = { ocr: 'Loại chữ (text line, word)', detection: 'Các loại vật, cách nhau bằng dấu phẩy', grounding: 'Mô tả vật cần tìm (tiếng Anh)', pointing: 'Vật cần chỉ (tiếng Anh)' };
+function buildPrompt() {
+  const t = $('#task').value;
+  const c = $('#cats').value.split(',').map((s) => s.trim()).filter(Boolean);
+  $('#cats-label').textContent = CATS_LABEL[t];
+  $('#prompt').value = PREFIX[t](c.length ? c : ['object']);
+}
+$('#task').addEventListener('change', () => {
+  const d = { ocr: 'text line', detection: 'person, car', grounding: 'the red car on the left', pointing: 'person' };
+  $('#cats').value = d[$('#task').value]; buildPrompt();
+});
+$('#cats').addEventListener('input', buildPrompt);
+buildPrompt();
+
+// ---------- mode
+function renderMode() {
+  const el = $('#mode'); el.innerHTML = '';
+  [['all', 'Cả 3 mode'], ...MODES.map((m) => [m, m])].forEach(([v, l]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(v === mode));
+    b.onclick = () => { mode = v; renderMode(); }; el.appendChild(b);
+  });
+}
+renderMode();
+
+// ---------- images
+function taskFromPrompt(p) {
+  if (p.startsWith('Detect all the text')) return ['ocr', p.replace('Detect all the text in box format.', '').replace(/\.$/, '')];
+  if (p.startsWith('Locate all the instances')) return ['detection', p.split(': ').slice(1).join(': ').replace(/\.$/, '').split('</c>').join(', ')];
+  return null;
+}
+function selectPreset(p) {
+  cur = { preset: p.key, src: B + 'img?key=' + encodeURIComponent(p.key), wh: p.wh, gt: p.gt, dataUrl: null };
+  const tp = taskFromPrompt(p.prompt);
+  if (tp) { $('#task').value = tp[0]; $('#cats').value = tp[1].length > 200 ? tp[1].slice(0, 200) : tp[1]; $('#cats-label').textContent = CATS_LABEL[tp[0]]; }
+  $('#prompt').value = p.prompt;
+  document.querySelectorAll('#thumbs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === p.key)));
+  clearResults(); poll();
+}
+async function loadPresets() {
+  try { presets = await (await fetch(B + 'presets')).json(); } catch (e) { presets = []; }
+  const el = $('#thumbs'); el.innerHTML = '';
+  presets.forEach((p) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.key = p.key; b.title = p.dataset;
+    b.innerHTML = `<img src="${B}img?key=${encodeURIComponent(p.key)}" alt="${esc(p.dataset)}" loading="lazy"><span>${esc(p.dataset)}</span>`;
+    b.onclick = () => selectPreset(p); el.appendChild(b);
+  });
+  if (presets.length) selectPreset(presets.find((p) => p.key === 'Dense200-0') || presets[0]);
+}
+loadPresets();
+
+function useFile(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2000 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', 0.92);
+      cur = { preset: null, src: url, wh: [c.width, c.height], gt: null, dataUrl: url };
+      document.querySelectorAll('#thumbs button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      buildPrompt(); clearResults(); poll();
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+$('#file').addEventListener('change', (e) => useFile(e.target.files[0]));
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
+drop.addEventListener('drop', (e) => useFile(e.dataTransfer.files[0]));
+window.addEventListener('paste', (e) => { const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (it) useFile(it.getAsFile()); });
+
+// ---------- results
+function clearResults() { for (const k in results) delete results[k]; renderPanels([]); }
+const tip = $('#tip');
+function showTip(h, ev) { tip.innerHTML = h; tip.hidden = false; const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
+function hl(raw) {
+  return esc(raw).replace(/&lt;ref&gt;(.*?)&lt;\/ref&gt;/g, '<span class="r">&lt;ref&gt;$1&lt;/ref&gt;</span>')
+    .replace(/&lt;(\/?box)&gt;/g, '<span class="b">&lt;$1&gt;</span>').replace(/&lt;(\d{1,4})&gt;/g, '<span class="n">&lt;$1&gt;</span>');
+}
+function stage(r) {
+  const [W, H] = cur.wh;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const img = document.createElementNS(NS, 'image'); img.setAttribute('href', cur.src); img.setAttribute('width', W); img.setAttribute('height', H); svg.appendChild(img);
+  const sw = Math.max(W, H) / 400;
+  if ($('#gt').checked && cur.gt) cur.gt.forEach((b) => {
+    const e = document.createElementNS(NS, 'rect');
+    e.setAttribute('x', b[0] * W); e.setAttribute('y', b[1] * H); e.setAttribute('width', Math.max(1, (b[2] - b[0]) * W)); e.setAttribute('height', Math.max(1, (b[3] - b[1]) * H));
+    e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'var(--gt)'); e.setAttribute('stroke-width', sw * 0.9); e.setAttribute('stroke-dasharray', `${sw * 2} ${sw * 2}`);
+    svg.appendChild(e);
+  });
+  if (!r) return svg;
+  r.boxes.forEach((b, i) => {
+    const ok = r.ok ? r.ok[i] : true;
+    const e = document.createElementNS(NS, 'rect');
+    e.setAttribute('x', b[0] * W); e.setAttribute('y', b[1] * H); e.setAttribute('width', Math.max(1, (b[2] - b[0]) * W)); e.setAttribute('height', Math.max(1, (b[3] - b[1]) * H));
+    e.setAttribute('fill', ok ? 'var(--ok)' : 'var(--bad)'); e.setAttribute('fill-opacity', '0.08');
+    e.setAttribute('stroke', ok ? 'var(--ok)' : 'var(--bad)'); e.setAttribute('stroke-width', sw * (ok ? 1.3 : 1.6));
+    if (!ok) e.setAttribute('stroke-dasharray', `${sw * 4} ${sw * 2}`);
+    e.addEventListener('mousemove', (ev) => { e.setAttribute('fill-opacity', '0.28'); showTip(`${esc(r.labels[i] || '(không nhãn)')}<div style="opacity:.75">box ${i + 1}/${r.boxes.length}</div>`, ev); });
+    e.addEventListener('mouseleave', () => { e.setAttribute('fill-opacity', '0.08'); tip.hidden = true; });
+    svg.appendChild(e);
+  });
+  r.points.forEach((p) => {
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p.xy[0] * W); c.setAttribute('cy', p.xy[1] * H); c.setAttribute('r', sw * 4);
+    c.setAttribute('fill', 'var(--ok)'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', sw * 1.2);
+    c.addEventListener('mousemove', (ev) => showTip(esc(p.label || 'point'), ev)); c.addEventListener('mouseleave', () => { tip.hidden = true; });
+    svg.appendChild(c);
+  });
+  return svg;
+}
+function renderPanels(modes) {
+  const el = $('#panels'); el.innerHTML = '';
+  if (!modes.length) {
+    if (cur.src) { const p = document.createElement('div'); p.className = 'pane'; p.innerHTML = '<div class="pane-head"><span class="tag">Ảnh đầu vào</span><span class="hint">' + (cur.gt ? cur.gt.length + ' box nhãn gốc' : 'ảnh tải lên') + '</span></div><div class="stage"></div>'; p.querySelector('.stage').appendChild(stage(null)); el.appendChild(p); }
+    else el.innerHTML = '<div class="empty">Chọn ảnh, chọn mode rồi bấm <b>Chạy</b>.</div>';
+    return;
+  }
+  modes.forEach((m) => {
+    const r = results[m]; const p = document.createElement('div'); p.className = 'pane';
+    const head = `<div class="pane-head"><span class="tag"><i style="background:var(--${m})"></i>${m} <span class="hint" style="font-weight:400">${SUB[m]}</span></span>` +
+      (r && !r.error ? (r.f1 != null ? `<span class="big">${r.f1.toFixed(1)}<small>F1@0.5</small></span>` : `<span class="big">${r.boxes.length + r.points.length}<small>kết quả</small></span>`) : '') + '</div>';
+    if (!r || r.pending) { p.innerHTML = head + `<div class="wait"><div class="spin"></div>${r && r.pending === 'run' ? 'Model đang sinh…' : 'Đang chờ lượt'}</div>`; el.appendChild(p); return; }
+    if (r.error) { p.innerHTML = head + `<div class="err">${esc(r.error)}</div>`; el.appendChild(p); return; }
+    const tpf = r.n_forward ? (r.n_tokens / r.n_forward).toFixed(2) : '–';
+    p.innerHTML = head + '<div class="stage"></div>' + `<div class="stats">
+      <div><b>${r.boxes.length}${cur.gt ? `<span style="font-weight:400;color:var(--muted)">/${cur.gt.length}</span>` : ''}</b><span>box${cur.gt ? ' / GT' : ''}</span></div>
+      <div><b>${r.n_forward}</b><span>lượt forward</span></div>
+      <div><b>${tpf}</b><span>token / forward</span></div>
+      <div><b>${r.n_tokens}</b><span>token sinh ra${r.terminated === 'max_len' ? ' (chạm giới hạn)' : ''}</span></div>
+      <div><b>${r.t_generate_s.toFixed(1)} s</b><span>thời gian giải mã</span></div>
+      <div><b>${m === 'hybrid' ? r.switch_to_ar : (m === 'slow' ? 'luôn' : '–')}</b><span>${m === 'hybrid' ? 'lần quay về AR' : 'sinh AR'}</span></div>
+    </div><div class="raw" tabindex="0">${hl(r.raw)}</div>`;
+    p.querySelector('.stage').appendChild(stage(r)); el.appendChild(p);
+  });
+}
+$('#gt').addEventListener('change', () => renderPanels(Object.keys(results)));
+
+$('#go').addEventListener('click', async () => {
+  if (running) return;
+  const modes = mode === 'all' ? MODES : [mode];
+  running = true; poll(); clearResults();
+  modes.forEach((m) => { results[m] = { pending: 'queue' }; });
+  renderPanels(modes);
+  for (const m of modes) {
+    results[m] = { pending: 'run' }; renderPanels(modes);
+    try {
+      const body = { mode: m, prompt: $('#prompt').value, greedy: $('#greedy').checked, max_new_tokens: +$('#maxtok').value };
+      if (cur.preset) body.preset = cur.preset; else body.image = cur.dataUrl;
+      const res = await fetch(B + 'run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await res.json();
+      results[m] = res.ok ? j : { error: j.error || ('Lỗi ' + res.status) };
+    } catch (e) { results[m] = { error: 'Mất kết nối tới server: ' + e.message }; }
+    renderPanels(modes);
+  }
+  running = false; poll();
+});
+</script>
+</body>
+</html>

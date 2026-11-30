@@ -1,0 +1,44 @@
+# T3: repeated inference passes. mini subsets, fast+hybrid, seeds 0-4 x 20 passes + greedy.
+# Only SROIE (OCR) and Dense200 (dense shelves), the aligned layouts.
+# Raise passes to 100 only after checking the estimate (SPEC §10: 100 passes ~ 8-15 days).
+job: p1_passes_mini
+phase: P1
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, Dense200]   # SPEC §10: 1-2 datasets keep 20 passes at ~1 day
+  subset: mini
+  limit: null
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [fast, hybrid]
+  seeds: [0, 1, 2, 3, 4]
+  greedy: true
+  passes: 20
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+decoding:
+  variants:
+    - {name: stock, modes: null, generation_overrides: {}, loop: stock, penalty: null, verify: null}
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 11.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null

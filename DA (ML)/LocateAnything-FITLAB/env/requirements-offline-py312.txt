@@ -1,0 +1,21 @@
+# Full GPU env for machines with no internet (e.g. coder-2474802010304, system Python 3.12).
+# Wheels are downloaded on the Mac into $WHEEL_DIR/py312 (env/MAC_DOWNLOAD.md §3), then
+# installed with `bash env/setup_venv.sh offline312`. pip resolves torch's nvidia-*/triton deps.
+torch==2.10.0
+torchvision==0.25.0
+numpy==2.3.5
+opencv-python-headless==4.11.0.86
+transformers==4.57.1
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+accelerate==1.15.0
+peft==0.21.2
+Pillow==11.1.0
+decord==0.6.0
+lmdb==1.7.5
+pyarrow==26.0.0
+PyYAML==6.0.3
+psutil==7.2.2
+pytest==9.0.2
+pytest-timeout==2.4.0

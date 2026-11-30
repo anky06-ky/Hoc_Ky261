@@ -1,0 +1,54 @@
+# Eval of a C3b refine adapter on the bal subsets via scripts/c3b_eval.py, same runs as
+# configs/p1_bal.yaml for fast and hybrid (seeds 0-2 + greedy) so it pairs with the stock baseline
+# and with C2 v2 (configs/c2_eval_bal.yaml). The base model is NOT changed (model.adapter null):
+# the adapter is loaded unmerged and switched on only in the refine pass, so slow mode equals
+# stock by construction and is not re-run. Variants listed under c3b.refiners are built as
+# la.decoding.refine.RefineDecoder; `loop: stock` there is only a placeholder for la.config.
+#   P4_RUN_DIR=$PWD/runs/<host>/<run> SEED=0 .venv312/bin/python scripts/c3b_eval.py \
+#     --config configs/c3b_eval_bal.yaml --run-dir runs/<host>/<ts>_c3b_eval_bal_s0
+job: c3b_eval_bal
+phase: P4
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, HierText, DocLayNet, Dense200, COCO]
+  subset: bal
+  limit: null
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [fast, hybrid]
+  seeds: [0, 1, 2]
+  greedy: true
+  passes: 1
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+decoding:
+  variants:
+    - {name: c3b, modes: [fast, hybrid], loop: stock}
+    # - {name: c3b_unc, modes: [fast], loop: stock}     # ablation: refine only uncertain drafts
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 11.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null
+c3b:
+  refiners:
+    c3b: {adapter: "${P4_RUN_DIR}/train/seed${SEED}/best_adapter", n_iter: 1, when: always}
+    # c3b_unc: {adapter: "${P4_RUN_DIR}/train/seed${SEED}/best_adapter", when: uncertain, tau: 0.9}

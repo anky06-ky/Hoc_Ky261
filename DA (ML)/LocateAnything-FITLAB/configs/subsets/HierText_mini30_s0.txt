@@ -1,0 +1,41 @@
+# dataset: HierText
+# tier: mini
+# n: 30
+# seed: 0
+# n_strata: 4
+# strata_edges_n_gt: 1-25 25-35 35-53 53-545
+# jsonl: HierText/_annotations/box_eval/HierText.jsonl
+# jsonl_sha256: 1ced2c6f2e6fbdc0e5c86af7399af26bea461145a2dea02be0a3a8cb3c73a985
+# rex_revision: daff862ba483f56ccaba9af5a12e118a9372ede8
+# rule: data.md §4.1 stratified sha256 hash; mini is a prefix of dev per stratum
+# generated_by: scripts/build_subsets.py
+hiertext/4e908f4005bb5f93.jpg
+hiertext/c50691445d143804.jpg
+hiertext/6cc23a79f96770ee.jpg
+hiertext/deb34418011fa1a1.jpg
+hiertext/538db2c4f5d3ecc3.jpg
+hiertext/2f7d3e327ab79870.jpg
+hiertext/8a40ef856f3386fb.jpg
+hiertext/2d883a084e974a9a.jpg
+hiertext/550dc5219858d28e.jpg
+hiertext/1a1f020897bc19e6.jpg
+hiertext/66f8641708e86eab.jpg
+hiertext/9a314ecaef479862.jpg
+hiertext/5e07618a2ff3702e.jpg
+hiertext/ddb15f985f5167e7.jpg
+hiertext/f4305c5610ff670f.jpg
+hiertext/454e274408faab03.jpg
+hiertext/773068576ad46677.jpg
+hiertext/537379049fbd93cb.jpg
+hiertext/d6ce61e36db1fc02.jpg
+hiertext/13160f4632e4206e.jpg
+hiertext/4abd481dd8a688a4.jpg
+hiertext/e41daced08594de0.jpg
+hiertext/fff21410301b0683.jpg
+hiertext/5068ea7d16e8af53.jpg
+hiertext/7a77d5103b9d7173.jpg
+hiertext/94c5e035a47c9765.jpg
+hiertext/80b3bcf63ba0bd0c.jpg
+hiertext/dc19a8b3c3dea998.jpg
+hiertext/7d5f25d3c7f2eefa.jpg
+hiertext/c1b200d372cbd970.jpg

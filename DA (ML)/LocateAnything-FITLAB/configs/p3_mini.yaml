@@ -1,0 +1,110 @@
+# P3 on mini: per-block-type verification of MTP drafts (SPEC §8.3, §8.4), seeds 0-4 + greedy.
+# Run v1_exact greedy first and check it equals slow (R13) before reading any P3 number.
+# Long run (7 variants): run --estimate first.
+job: p3_mini
+phase: P3
+model:
+  dir: ${LA_MODEL_DIR}
+  dtype: float16
+  in_token_limit: null
+  adapter: null
+  patches: {vit_sdpa: true, slice_lm_head: true, share_rope: true,
+            fp32_residual: false, fp32_mlp_layers: []}
+data:
+  datasets: [SROIE, HierText, DocLayNet, Dense200, COCO]
+  subset: mini
+  limit: null
+  prompt_style: eval_code
+  short_side: {COCO: 840}
+generation:
+  modes: [fast, hybrid, slow]
+  seeds: [0, 1, 2, 3, 4]
+  greedy: true
+  passes: 1
+  greedy_passes: 1
+  temperature: 0.7
+  top_p: 0.9
+  top_k: null
+  repetition_penalty: 1.1
+  max_new_tokens: 8192
+  keep_k_avg: 4
+decoding:
+  variants:
+    - name: stock                     # reference: stock fast / hybrid / slow
+      loop: stock
+    - name: instr_noverify            # instrumented loop, no verify: must equal stock under greedy
+      modes: [fast, hybrid]
+      loop: instrumented
+    # Verify variants draft with fast-mode decoding (draft_mode: fast) whatever the mode label,
+    # so a `fast` run would be token-identical to the `hybrid` run; only hybrid is listed.
+    - name: v1_exact                  # V1: k=0 everywhere; greedy must equal slow (R13 gate)
+      modes: [hybrid]
+      loop: instrumented
+      verify:
+        kind: exact
+        verify_text: true
+        verify_struct: true
+        tau: 0.9
+        kmax: 8
+        point_k: 1
+        accept_rule: speculative
+        draft_mode: fast
+    - name: v2_tol90                  # V2: struct+text exact, coords within k(box, tau=0.9)
+      modes: [hybrid]
+      loop: instrumented
+      verify:
+        kind: coord_tol
+        verify_text: true
+        verify_struct: true
+        tau: 0.9
+        kmax: 8
+        point_k: 1
+        accept_rule: speculative
+        draft_mode: fast
+    - name: v2_tol95                  # V2, tau=0.95
+      modes: [hybrid]
+      loop: instrumented
+      verify:
+        kind: coord_tol
+        verify_text: true
+        verify_struct: true
+        tau: 0.95
+        kmax: 8
+        point_k: 1
+        accept_rule: speculative
+        draft_mode: fast
+    - name: v2_tol80                  # V2, tau=0.8
+      modes: [hybrid]
+      loop: instrumented
+      verify:
+        kind: coord_tol
+        verify_text: true
+        verify_struct: true
+        tau: 0.8
+        kmax: 8
+        point_k: 1
+        accept_rule: speculative
+        draft_mode: fast
+    - name: v3_tol90_notext           # V3: V2 tau=0.9 without text verification
+      modes: [hybrid]
+      loop: instrumented
+      verify:
+        kind: coord_tol
+        verify_text: false
+        verify_struct: true
+        tau: 0.9
+        kmax: 8
+        point_k: 1
+        accept_rule: speculative
+        draft_mode: fast
+metrics:
+  iou_thrs: null
+runtime:
+  device: cuda
+  order: sample_major
+  min_free_vram_gb: 11.0
+  wait_free_vram_max_min: 60
+  resume: true
+  cache_vision: false
+  save_history: false
+  calibration: null

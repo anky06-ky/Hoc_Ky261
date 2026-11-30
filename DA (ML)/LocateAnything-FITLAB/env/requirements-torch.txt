@@ -1,0 +1,4 @@
+# Installed offline from $WHEEL_DIR (downloaded on the Mac, see env/MAC_DOWNLOAD.md).
+# cu128 wheels include sm_75 (verified on FITLAB-01 with the 3.12 user-site build).
+torch==2.10.0
+torchvision==0.25.0
